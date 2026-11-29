@@ -31,10 +31,10 @@ Begründung verpflichtend.
 
 | ID | Was wird geprüft? | Auszuführende Schritte | Erwartetes Ergebnis | Ergebnis | Warum/Beleg/Abweichung |
 |---|---|---|---|---|---|
-| A1 | Standalone-Einstieg | FlzPlaner ohne aktive OrgSuite öffnen. | Ein eigener Nextcloud-Einstieg ist vorhanden und der Monatsplan wird ohne andere Fachapps geladen. | [x] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| A2 | Suite-Einstieg | FlzPlaner mit aktiver OrgSuite über den FLZ-Einstieg öffnen und zwischen aktivierten FLZ-Apps wechseln. | Es gibt keinen doppelten Haupteinstieg; FlzPlaner ist im gemeinsamen Menü korrekt markiert. | [x] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| A3 | Team und Monat | Zwischen mindestens zwei synthetischen Teams sowie vorherigem und nächstem Monat wechseln. | Auswahl, Überschrift, Tage, Schichten und Zuweisungen gehören stets zum gewählten Team und Monat. | [x] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
-| A4 | Monatsgrenzen | Februar sowie einen Monats-/Jahreswechsel öffnen. | Kalendertage und gespeicherte Planwerte werden ohne fehlende oder doppelte Tage angezeigt. | [x] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| A1 | Standalone-Einstieg | FlzPlaner ohne aktive OrgSuite öffnen. | Ein eigener Nextcloud-Einstieg ist vorhanden und der Monatsplan wird ohne andere Fachapps geladen. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| A2 | Suite-Einstieg | FlzPlaner mit aktiver OrgSuite über den FLZ-Einstieg öffnen und zwischen aktivierten FLZ-Apps wechseln. | Es gibt keinen doppelten Haupteinstieg; FlzPlaner ist im gemeinsamen Menü korrekt markiert. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| A3 | Team und Monat | Zwischen mindestens zwei synthetischen Teams sowie vorherigem und nächstem Monat wechseln. | Auswahl, Überschrift, Tage, Schichten und Zuweisungen gehören stets zum gewählten Team und Monat. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| A4 | Monatsgrenzen | Februar sowie einen Monats-/Jahreswechsel öffnen. | Kalendertage und gespeicherte Planwerte werden ohne fehlende oder doppelte Tage angezeigt. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | A5 | Tastatur und Fokus | Team-, Monats-, Tab- und Plansteuerung nur mit Tastatur bedienen. | Alle Funktionen sind erreichbar, der Fokus ist sichtbar und die Tabs melden Auswahl und Zielbereich korrekt. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | A6 | Responsivität und Scrollen | Viele Schichten und Personen nacheinander bei breitem und kleinem Fenster anzeigen und horizontal sowie vertikal scrollen. | App-Inhalte bleiben erreichbar; der App-Root scrollt vertikal, breite Planungselemente sprengen nicht die Nextcloud-Seite und es ist jeweils nur die passende Desktopmatrix oder mobile Tagesliste sichtbar. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
@@ -74,14 +74,14 @@ Begründung verpflichtend.
 
 | Feld | Eintrag |
 |---|---|
-| Anzahl erfolgreich | 4 |
-| Anzahl nicht erfolgreich | 0 |
-| Anzahl nicht geprüft | 19 |
-| Kritische Abweichungen / Ticketreferenzen | Historischer Befund vom 02.08.2026: fehlende Planstatus/Änderungssperre, fehlende read-only Integrationshinweise, der ausstehende direkte Fremdänderungs-Deny sowie Abweichungen bei Monatsnavigation, Scrollleiste, Kommentar-Speicheraktion, Mitarbeiterauswahl und eine doppelte Schichtdarstellung. Die Umsetzung ist seit `0.4.0-rc.1` dokumentiert und automatisiert abgedeckt; die Wiederholungsabnahme am aktuell bereitgestellten Stand bleibt offen. |
-| Erneute Prüfung erforderlich bis | Vor Freigabe einer abnahmefähigen Version; kein konkretes Datum festgelegt |
+| Anzahl erfolgreich |  |
+| Anzahl nicht erfolgreich |  |
+| Anzahl nicht geprüft |  |
+| Kritische Abweichungen / Ticketreferenzen |  |
+| Erneute Prüfung erforderlich bis |  |
 | Gesamtentscheidung | [ ] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
-| Begründung der Gesamtentscheidung | Der historische Stand vom 02.08.2026 war wegen der genannten Abweichungen nicht freigabefähig. Dieses Formular enthält noch keine neue Gesamtentscheidung für den aktuell bereitgestellten Stand. |
-| Name / Datum | Simon / 02.08.2026 |
+| Begründung der Gesamtentscheidung |  |
+| Name / Datum |  |
 
 
 

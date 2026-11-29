@@ -6,7 +6,7 @@ Monatliche Wunschdienstplanung für Assistenzteams. Urlaubsplanung liegt ausschl
 
 - Nextcloud 33 bis 35
 - PHP 8.3 oder neuer innerhalb des von der jeweiligen Nextcloud-Version unterstützten Bereichs
-- Laufzeitbasis: `localbase`; `orgsuite` ist ab zwei FLZ-Fachprodukten optional aktiv
+- Organisations- und Integrationsverträge: kompatibles, aktiviertes `flz_organization` V1; `orgsuite` ist ab zwei FLZ-Fachprodukten optional aktiv
 - App-ID und Installationsordner: `flzplaner`
 
 Der deklarierte Bereich wurde mit einer frischen Installation auf Nextcloud
@@ -17,13 +17,13 @@ sichtbare mobile Oberfläche grün.
 
 ## Installation
 
-Für Staging und Auslieferung das Produktbundle `flz-product-flzplaner-<release>.tar.gz` und dessen enthaltenes `install.sh` verwenden. Es prüft und installiert LocalBase automatisch; ab dem zweiten FLZ-Fachprodukt aktiviert es OrgSuite.
+Für Staging und Auslieferung das Produktbundle `flz-product-flzplaner-<release>.tar.gz` und dessen enthaltenes `install.sh` verwenden. Vor Auslieferung muss der Installer die erforderliche kompatible Organisations-App nachweisen; ab dem zweiten FLZ-Fachprodukt aktiviert er OrgSuite. LocalBase wird nicht mehr installiert.
 
 Die zustandslosen Browserprimitives werden als reproduzierbares,
 app-lokal isoliertes `flz_shared`-0.1.0-Artefakt unter
 `window.OCA.FlzPlaner.Shared` mitgeliefert. Dafür werden zur Laufzeit weder
 private LocalBase-Browserassets noch ein benachbartes Quellrepository geladen;
-die getrennten Kategorie-B-Verträge von LocalBase bleiben hiervon unberührt.
+die getrennten Kategorie-B-Verträge von `flz_organization` bleiben hiervon unberührt.
 
 FlzPlaner funktioniert einzeln; optionale Abwesenheits- oder Kalenderhinweise entfallen ohne die jeweilige Fachapp, ohne den Monatsplan zu blockieren.
 
@@ -40,7 +40,7 @@ allein erteilt keine Planungsrechte.
 Die zuständige Einsatzbegleitung führt Monatspläne kontrolliert von `draft` über `planned` nach `approved`. Genehmigte Pläne sind bis zu einer ausdrücklichen Rücknahme gegen Wünsche, Zuweisungen und Bemerkungsänderungen gesperrt. Optionale Urlaubs- und Kalenderprovider liefern ausschließlich datensparsame, schreibgeschützte Planungshinweise.
 
 Ist Filzmann Kalender aktiv, blockieren dortige Dienste über den versionierten
-LocalBase-Konfliktvertrag überlappende Assistenzzuweisungen und erscheinen im
+V1-Konfliktvertrag von `flz_organization` überlappende Assistenzzuweisungen und erscheinen im
 Plan als `Dienst/Büro`. Umgekehrt veröffentlicht FlzPlaner belegte
 Assistenzschichten als read-only `Assistenz`-Konflikte. Ohne die jeweils andere
 App bleiben beide Produkte eigenständig nutzbar.

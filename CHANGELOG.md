@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- 2026-11-29: Die lokale Abnahmevorlage geleert. Der historische Entwurfsstand
+  vom 02.08.2026 hatte A1–A4 als erfolgreich markiert, 0 fehlgeschlagene und
+  19 nicht geprüfte Fälle; er nannte fehlende Planstatus/Änderungssperre,
+  read-only Integrationshinweise und den direkten Fremdänderungs-Deny sowie
+  Abweichungen bei Monatsnavigation, Scrollleiste, Kommentar-Speichern,
+  Mitarbeiterauswahl und doppelter Schichtdarstellung. Die Wiederholungsabnahme
+  blieb offen; dieser Vermerk ist keine Freigabe-Evidence.
+
+- Installations- und Integrationshinweise auf die heutigen
+  `flz_organization`-V1-Verträge ohne LocalBase-Laufzeitabhängigkeit berichtigt.
+
 - L10N-Migration (ZM-06): sichtbare Texte über Nextcloud-l10n (deutsche Quelltexte, Kataloge `l10n/en.*` + `l10n/en_GB.*`), inkl. `tests/Ui/L10nCatalogContractTest.php` und `docs/l10n-inventory.md`.
 
 - Der Category-A-Browser-Smoke ordnet ausgeführte Bundle-Dateien über ihre
