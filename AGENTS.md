@@ -50,11 +50,11 @@ Parent-Unterverzeichnis `nextcloud-dev` gesteuert. Bei einem eigenständigen
 Checkout ist der lokale DDEV-Pfad zuerst anhand der realen Umgebung zu
 ermitteln.
 
-FlzPlaner nutzt gemeinsame Basisbausteine aus der Hilfsapp `localbase`. In der lokalen Nextcloud muss `localbase` aktiviert sein, bevor FlzPlaner vollstaendig lauffaehig ist.
+FlzPlaner nutzt app-lokal gebündelte `flz_shared`-Bausteine und öffentliche V1-Verträge von `flz_organization`. LocalBase ist keine Laufzeitabhängigkeit.
 
 Wichtige Pruefungen:
 
-    ddev exec -d /var/www/html/html php occ app:list | grep -i localbase
+    ddev exec -d /var/www/html/html php occ app:list | grep -i flz_organization
     ddev exec -d /var/www/html/html php occ status
     ddev exec -d /var/www/html/html php occ app:list
     ddev exec -d /var/www/html/html php occ upgrade
