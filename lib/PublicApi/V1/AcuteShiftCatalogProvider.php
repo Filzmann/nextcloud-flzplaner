@@ -12,7 +12,7 @@ use OCP\IGroupManager;
 final class AcuteShiftCatalogProvider {
     public function __construct(
         private IGroupManager $groups,
-        private FlzOrganizationSettingsService $organization,
+        private PlanerOrganizationGateway $organization,
         private TeamSettingsService $settings,
     ) {}
 
