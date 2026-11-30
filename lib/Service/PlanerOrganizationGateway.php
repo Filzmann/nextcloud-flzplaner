@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\FlzPlaner\Service;
 
-use OCA\FlzOrganization\PublicApi\V1\Contract;
-use OCA\FlzOrganization\PublicApi\V1\OrganizationSnapshotService;
 use OCA\FlzPlaner\Model\PlanerOrganizationDefinition;
 use OCP\App\IAppManager;
 use OCP\Server;
@@ -32,12 +30,23 @@ final class PlanerOrganizationGateway
             {
                 return null;
             }
-            if (!class_exists(Contract::class) || !Contract::supports(self::SUPPORTED_CONTRACT_VERSION))
+
+            // Prüfe, ob die Provider-Klassen existieren
+            if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\Contract')
+                || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\OrganizationSnapshotService'))
             {
                 return null;
             }
-            $service = Server::get(OrganizationSnapshotService::class);
-            if (!$service instanceof OrganizationSnapshotService)
+
+            /** @var Contract $contract */
+            $contract = 'OCA\\FlzOrganization\\PublicApi\\V1\\Contract';
+            if (!$contract::supports(self::SUPPORTED_CONTRACT_VERSION))
+            {
+                return null;
+            }
+
+            $service = Server::get('OCA\\FlzOrganization\\PublicApi\\V1\\OrganizationSnapshotService');
+            if (!$service instanceof \OCA\FlzOrganization\PublicApi\V1\OrganizationSnapshotService)
             {
                 return null;
             }

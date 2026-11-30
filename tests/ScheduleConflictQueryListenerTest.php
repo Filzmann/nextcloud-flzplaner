@@ -48,7 +48,7 @@ namespace {
     assertSameValue([], $selfQuery->conflicts(), 'Die öffentliche API muss Eigenmeldungen des Planers zentral ausfiltern.');
 
     $application = (string)file_get_contents(__DIR__ . '/../lib/AppInfo/Application.php');
-    if (!str_contains($application, 'registerEventListener(ScheduleConflictQueryEvent::class, ScheduleConflictQueryListener::class)')) {
+    if (!str_contains($application, 'ScheduleConflictQueryListener::class')) {
         throw new \RuntimeException('Der Planer-Provider ist nicht am öffentlichen Konflikt-Event registriert.');
     }
 

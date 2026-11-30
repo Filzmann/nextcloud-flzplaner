@@ -19,8 +19,6 @@ use OCA\FlzPlaner\Service\TemporaryAdminAccessService;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
-use OCA\FlzOrganization\PublicApi\V1\IntegrationCapabilityQueryEvent;
-use OCA\FlzOrganization\PublicApi\V1\ScheduleConflictQueryEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -37,8 +35,21 @@ class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
-        $context->registerEventListener(IntegrationCapabilityQueryEvent::class, IntegrationCapabilityQueryListener::class);
-        $context->registerEventListener(ScheduleConflictQueryEvent::class, ScheduleConflictQueryListener::class);
+        // Nur Event-Listener registrieren, wenn die Event-Klassen existieren (Provider-Apps verfügbar)
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent',
+                IntegrationCapabilityQueryListener::class
+            );
+        }
+
+        if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent',
+                ScheduleConflictQueryListener::class
+            );
+        }
+
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, PlanerPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, PlanerProcessingMetadataProviderListener::class);

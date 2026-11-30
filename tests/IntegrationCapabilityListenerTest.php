@@ -19,7 +19,7 @@ namespace {
     if ($event->isAvailable(IntegrationCapabilities::ABSENCE_READ)) throw new RuntimeException('Assistenzplaner meldet eine fremde Fähigkeit.');
 
     $application = file_get_contents(__DIR__ . '/../lib/AppInfo/Application.php');
-    if ($application === false || !str_contains($application, 'PlanerPrivacyProviderListener::class')) throw new RuntimeException('Filzmann Assistenzplanung registriert den Datenschutzprovider nicht im Bootstrap.');
+    if ($application === false || !str_contains($application, 'IntegrationCapabilityQueryListener::class')) throw new RuntimeException('Filzmann Assistenzplanung registriert den Integrationsfähigkeits-Listener nicht im Bootstrap.');
 
     echo "Filzmann Assistenzplanung capability listener test passed\n";
 }

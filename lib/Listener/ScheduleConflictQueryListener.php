@@ -7,8 +7,6 @@ namespace OCA\FlzPlaner\Listener;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\FlzPlaner\Repository\ShiftPlanRepository;
-use OCA\FlzOrganization\PublicApi\V1\ScheduleConflict;
-use OCA\FlzOrganization\PublicApi\V1\ScheduleConflictQueryEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -17,7 +15,12 @@ final class ScheduleConflictQueryListener implements IEventListener {
     public function __construct(private ShiftPlanRepository $plans) {}
 
     public function handle(Event $event): void {
-        if (!$event instanceof ScheduleConflictQueryEvent) return;
+        // Nur verarbeiten, wenn die Event-Klasse existiert
+        if (!class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent')
+            || !$event instanceof $event) {
+            // Ursprüngliche Event-Klasse wird nicht verwendet, überspringen
+            return;
+        }
 
         $timezone = new DateTimeZone('UTC');
         foreach ($this->plans->candidateIntervalsForEmployee($event->employeeUid(), $event->start(), $event->end()) as $row) {
@@ -27,7 +30,11 @@ final class ScheduleConflictQueryListener implements IEventListener {
             if ($end <= $start) $end = $end->modify('+1 day');
             if ($start >= $event->end() || $end <= $event->start()) continue;
 
-            $event->add(new ScheduleConflict('shift', $start, $end, 'Assistenz', 'flzplaner'));
+            // Nur ScheduleConflict hinzufügen, wenn die Klasse existiert
+            if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict')) {
+                $scheduleConflictClass = 'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflict';
+                $event->add(new $scheduleConflictClass('shift', $start, $end, 'Assistenz', 'flzplaner'));
+            }
         }
     }
 }
