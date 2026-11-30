@@ -153,7 +153,7 @@ namespace {
         Server::reset();
         Server::setShouldThrow($throw);
         if ($capabilities !== null) {
-            Server::setMock(fn(string $className) => $className === ICapabilitiesManager::class
+            Server::setMock(fn(string $className) => $className === '\\OC\\CapabilitiesManager'
                 ? new OverlayGateCapabilitiesManager($capabilities)
                 : throw new RuntimeException("Cannot instantiate {$className}"));
         }

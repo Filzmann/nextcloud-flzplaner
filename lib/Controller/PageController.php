@@ -36,7 +36,7 @@ class PageController extends Controller {
      */
     private function isDataProtectionActive(): bool {
         try {
-            $caps = \OCP\Server::get(\OCP\Capabilities\ICapabilitiesManager::class)->getCapabilities();
+            $caps = \OCP\Server::get('\\OC\\CapabilitiesManager')->getCapabilities();
             $dp = $caps['flz_data_protection'] ?? null;
             return is_array($dp) && ($dp['available'] ?? false) === true && ($dp['dpo_configured'] ?? false) === true;
         } catch (\Throwable) {
