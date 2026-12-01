@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-rc.3 (2026-12-01)
+
+- Version bump, damit `occ upgrade` die Migration Version000009Date202610270001
+  (Spalte `bureau_key` in `oc_flz_planer_team_settings`) auf Bestandsinstanzen
+  ausfuehrt, die 0.7.0-rc.2 bereits installiert hatten (Provider-Missing-Guards
+  aus PR #16 sind versionierungsneutral und bereits in rc.2 enthalten).
+
 ## Unreleased
 
 - 2026-11-29: Die lokale Abnahmevorlage geleert. Der historische Entwurfsstand
