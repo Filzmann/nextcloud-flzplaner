@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use OCA\FlzPlaner\Service\TemporaryAdminAccessService;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 
 return [
     'providerRegistrations' => [
