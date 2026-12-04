@@ -70,6 +70,44 @@ Begründung verpflichtend.
 | D4 | Verständliche Validierung | Leere Namen, unvollständige Zeiten und ungültige Eingaben in Einstellungen und Planung versuchen. | Fehler werden am richtigen Kontext verständlich angezeigt; gültige bestehende Daten bleiben erhalten. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | D5 | Datensparsame Abnahme | Formular und Screenshots prüfen. | Es wurden nur synthetische Team-, Dienst- und Kontodaten dokumentiert. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
+## Bedienungsregression (Release-Gate)
+
+Verbindliches Prinzip ab 2026-12-04: „Was funktioniert, darf bleiben“. Vor
+jedem Release ist eine nachvollziehbare Auswirkungsanalyse des erlernten
+Bedienablaufs zu dokumentieren; unbegründete Bedienungsregressionen oder
+fehlende verpflichtende Nachweise blockieren die reguläre Freigabe. Details
+stehen im lokalen Skill `work-in-nextcloud-app` (Abschnitt „UI and
+accessibility contract“).
+
+Dokumentierter Referenzstand bei Einführung (2026-12-04): kein freigegebener Tag vorhanden; Entwicklungsreferenzstand `8ce7828` (HEAD), Nextcloud 35.0.3 (lokale DDEV-Runtime) – als Entwicklungsstand, nicht als freigegeben, kennzeichnen.
+
+Automatisierter semantischer Browser-Smoke (lokales DDEV, synthetischer Testnutzer `flz-smoke`, 2026-12-04, Stand `8ce7828`, Nextcloud 35.0.3, synthetische Daten, keine Pixelvergleiche): BESTANDEN – HTTP 200; App-Root sichtbar, Bezeichnung korrekt (semantischer Smoke; repo-eigenes Modul bleibt das tiefere Legacy-Flow). Flow: `tests/js/browser-ddev-smoke.mjs` über `scripts/browser-ddev-smoke.sh` (Parent).
+
+| Feld | Eintrag |
+|---|---|
+| Referenzstand (Release/Tag/Commit) | |
+| Plattformversion (Nextcloud) | |
+| Referenzstand freigegeben? | [ ] ja [ ] nein – dann eindeutig als Entwicklungsreferenzstand kennzeichnen, nicht als freigegeben ausgeben |
+| Betroffene Rollen | |
+| Betroffene Kernabläufe | |
+
+
+Kernabläufe anhand stabiler semantischer Merkmale prüfen: notwendige Aktionen
+auffindbar, Bezeichnungen und Reihenfolge nachvollziehbar, Navigation und
+Kernabläufe erhalten, Berechtigungsgrenzen korrekt; bei relevanter Änderung
+zusätzlich Tastatur/Fokus, responsive Ansicht, Fehlersituationen und fachliche
+Standardwerte. Visuelle Vergleiche nur mit synthetischen Testdaten und nach
+bewusster Prüfung. Ergebnis je Kernablauf dokumentieren (bestanden /
+fehlgeschlagen / nicht geprüft / nicht betroffen mit Begründung); die
+projektspezifischen Statusbegriffe dieses Formulars haben Vorrang.
+
+| ID | Kernablauf | Geprüfte semantische Merkmale | Ergebnis | Warum/Beleg/Abweichung |
+|---|---|---|---|---|
+| R1 | Abschnitt A: Einstieg, Navigation und Monatsplan | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R2 | Abschnitt B: Schichtkonfiguration und Wunschplanung | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R3 | Abschnitt C: Team- und Rechteabgrenzung | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+| R4 | Abschnitt D: Optionale Integrationen und Fehlerzustände | | [ ] bestanden [ ] fehlgeschlagen [ ] nicht geprüft [ ] nicht betroffen | |
+
 ## Abschlussentscheidung
 
 | Feld | Eintrag |

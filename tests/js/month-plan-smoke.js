@@ -110,6 +110,12 @@ assert(assistantHtml.includes('Mi<span>1</span>'));
 assert(!assistantHtml.includes('Mi<span>1</span><small>01.07.</small>'), 'Der Tageskopf darf die Tageszahl nicht zusätzlich als Kurzdatum wiederholen.');
 assert(assistantHtml.includes('data-action="add-self" data-slot-id="10"'));
 assert(!assistantHtml.includes('data-action="add-self" data-slot-id="11"'));
+const addSelfButtons = assistantHtml.match(/<button[^>]*data-action="add-self"[^>]*>[^<]*<\/button>/g) || [];
+assert.strictEqual(addSelfButtons.length, 2, 'Die eigene Wunschaktion muss in Desktop- und Mobilprojektion erscheinen.');
+for (const button of addSelfButtons) {
+    assert(!button.includes('++'), 'Die eigene Wunschaktion darf nicht durch zwei Pluszeichen markiert sein: ' + button);
+    assert(button.endsWith('>+ ich</button>'), 'Die eigene Wunschaktion muss genau ein Pluszeichen tragen: ' + button);
+}
 assert(!assistantHtml.includes('flz-planer-assignment-control'));
 assert(!assistantHtml.includes('data-action="transition-status"'));
 assert(assistantHtml.includes('<span class="flz-planer-note-text">&lt;Hinweis&gt;</span>'));

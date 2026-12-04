@@ -223,7 +223,7 @@
         const selfUid = currentUser && currentUser.uid ? currentUser.uid : '';
         const hasSelf = candidates.some(candidate => candidate.uid === selfUid);
         const selfAction = mutable && !canCoordinate && !hasSelf && !slot.selfUnavailable
-            ? `<button type="button" class="flz-planer-small" data-action="add-self" data-slot-id="${esc(slot.id)}">+ ${translate('flzplaner', '+ ich')}</button>`
+            ? `<button type="button" class="flz-planer-small" data-action="add-self" data-slot-id="${esc(slot.id)}">${translate('flzplaner', '+ ich')}</button>`
             : '';
 
         return `
