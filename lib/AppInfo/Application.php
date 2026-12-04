@@ -27,6 +27,7 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 /** Zweck: Registriert Assistenzplanfähigkeit und Standalone-Navigation im Nextcloud-Bootstrap. */
@@ -61,7 +62,7 @@ class Application extends App implements IBootstrap {
         $context->registerServiceAlias(PlanerPermissionSourceInterface::class, NextcloudPlanerPermissionSource::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.
-        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_planer_admin_access'));
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_planer_admin_access', $c->get(ILockingProvider::class)));
         $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
         // App-lokale Fachregel: Datenschutzbeauftragte oder EB mit gültigem ASN-Team.
         $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, PlanerTemporaryAdminAccessManagerPolicy::class);
