@@ -9,6 +9,18 @@
 
 ## Unreleased
 
+- Standalone-Navigation auf das zentrale Modul `SuiteNavigation` aus
+  `flz_shared` 0.5.0 umgestellt: `lib/Listener/StandaloneNavigationListener.php`
+  ist eine dünne Subklasse des Vendor-Listeners (`SuiteMenuReader` +
+  `StandaloneNavigationListener` unter
+  `OCA\FlzPlaner\Vendor\Filzmann\Shared\SuiteNavigation`); der
+  orgsuite-SuiteMenuCapability-Vertrag wird ausschließlich über die öffentliche
+  `OCP\Capabilities\ICapabilitiesManager`-API gelesen. App-lokal bleiben App-ID,
+  Suite (`flz`) und der byte-identische Navigationseintrag (id `flzplaner`,
+  order 81, Name „Assistenzplanung“, Route `flzplaner.page.index`). Der
+  menu_apps-Fallback (eigener Eintrag, wenn die eigene App-ID im Suite-Menü
+  fehlt) gilt nun verbindlich (SuiteMenu-Vertrag 2026-12-01). Vendor-Bundle auf
+  flz-shared 0.5.0 aktualisiert.
 - 2026-11-29: Die lokale Abnahmevorlage geleert. Der historische Entwurfsstand
   vom 02.08.2026 hatte A1–A4 als erfolgreich markiert, 0 fehlgeschlagene und
   19 nicht geprüfte Fälle; er nannte fehlende Planstatus/Änderungssperre,
