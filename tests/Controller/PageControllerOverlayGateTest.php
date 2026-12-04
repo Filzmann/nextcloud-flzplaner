@@ -25,8 +25,8 @@ namespace OCP\AppFramework\Utility {
     interface ITimeFactory { public function now(): \DateTimeImmutable; }
 }
 
-namespace OCP\Capabilities {
-    interface ICapabilitiesManager { public function getCapabilities(): array; }
+namespace OC {
+    class CapabilitiesManager { public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } }
 }
 
 namespace OCP {
@@ -103,12 +103,12 @@ namespace {
     use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
     use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
     use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OC\CapabilitiesManager;
     use OCP\Server;
 
-    class OverlayGateCapabilitiesManager implements ICapabilitiesManager {
+    class OverlayGateCapabilitiesManager extends CapabilitiesManager {
         public function __construct(private array $capabilities) {}
-        public function getCapabilities(): array { return $this->capabilities; }
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return $this->capabilities; }
     }
 
     function buildController(): PageController {

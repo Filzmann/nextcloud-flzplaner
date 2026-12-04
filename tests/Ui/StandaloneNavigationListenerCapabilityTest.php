@@ -20,8 +20,9 @@ declare(strict_types=1);
  * - orgsuite IS enabled for user AND SuiteMenuCapability is missing/invalid/throws
  *   (defensive default)
  *
- * The capability is read exclusively via the public OCP\Capabilities\ICapabilitiesManager
- * API (SuiteMenuReader), not via OCP\Server.
+ * The capability is read exclusively via the DI-registered native
+ * OC\CapabilitiesManager (SuiteMenuReader; NC 35 provides no public OCP reader
+ * interface), not via OCP\Server.
  */
 
 namespace OCP\EventDispatcher {
@@ -58,9 +59,9 @@ namespace OCP\App {
         interface IAppManager { public function isEnabledForUser($appId, $user = null); }
     }
 }
-namespace OCP\Capabilities {
-    if (!interface_exists(ICapabilitiesManager::class)) {
-        interface ICapabilitiesManager { public function registerCapability(callable $callable): void; public function getCapabilities(): array; }
+namespace OC {
+    if (!class_exists(CapabilitiesManager::class)) {
+        class CapabilitiesManager { public function registerCapability(callable $callable): void {} public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } }
     }
 }
 
@@ -68,7 +69,7 @@ namespace {
     require_once __DIR__ . '/../bootstrap.php';
     use OCA\FlzPlaner\Listener\StandaloneNavigationListener;
     use OCP\App\IAppManager;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OC\CapabilitiesManager;
     use OCP\IL10N;
     use OCP\INavigationManager;
     use OCP\IURLGenerator;
@@ -93,15 +94,15 @@ namespace {
         public array $entries = [];
         public function add(callable $entry): void { $this->entries[] = $entry; }
     };
-    $caps = static fn(array $capabilities, bool $throws = false): ICapabilitiesManager => new class($capabilities, $throws) implements ICapabilitiesManager {
+    $caps = static fn(array $capabilities, bool $throws = false): CapabilitiesManager => new class($capabilities, $throws) extends CapabilitiesManager {
         public function __construct(private array $capabilities, private bool $throws) {}
         public function registerCapability(callable $callable): void {}
-        public function getCapabilities(): array {
+        public function getCapabilities(bool $public = false, bool $initialState = false): array {
             if ($this->throws) { throw new \RuntimeException('capabilities broken'); }
             return $this->capabilities;
         }
     };
-    $run = static function (INavigationManager $nav, ICapabilitiesManager $caps) use ($session, $apps, $url, $l10n): void {
+    $run = static function (INavigationManager $nav, CapabilitiesManager $caps) use ($session, $apps, $url, $l10n): void {
         $listener = new StandaloneNavigationListener($session, $apps, $nav, $caps, $url, $l10n);
         $listener->handle(new LoadAdditionalEntriesEvent());
     };
