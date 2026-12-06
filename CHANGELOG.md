@@ -9,6 +9,13 @@
 
 ## Unreleased
 
+- `PlanerPermissionProvider` projiziert Team-Regeln nicht mehr pro Team (bisher
+  10 Regeln × N Teams), sondern eine Regel pro Berechtigung mit Objekt
+  „Eigenes Assistenzteam“ und Scope `team:own`: Bedingung `any(all team groups)`,
+  eigene Regeln `all([any(teams), self()])`, EB-Regeln `all([any(teams), group(eb)])`.
+  Die Berechtigungsmatrix zeigt dadurch 13 statt 63 Zeilen; das fachliche
+  Berechtigungsverhalten ist unverändert (TDD: `tests/Service/PermissionProviderTest.php`
+  red→green umgeschrieben, PHP-/JS-Suiten grün).
 - Standalone-Navigation auf das zentrale Modul `SuiteNavigation` aus
   `flz_shared` 0.5.0 umgestellt: `lib/Listener/StandaloneNavigationListener.php`
   ist eine dünne Subklasse des Vendor-Listeners (`SuiteMenuReader` +

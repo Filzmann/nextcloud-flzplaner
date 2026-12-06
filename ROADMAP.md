@@ -47,3 +47,15 @@ Wochentagsnamen auf Nextcloud-l10n umgestellt. ISO-Daten, Monatsnummern,
 Schichtzeiten, Statuswerte, Teamcodes und API-Schlüssel bleiben
 sprachneutral; Deutsch, eine weitere Locale, Fallback, Plural, Platzhalter
 und Escaping werden app-lokal getestet.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzplaner.md, review-2026-12-06.md)
+
+### MKT-PLAN-01 – Store-RC weiterentwickeln, Positionierung ausschließlich als Suite-Teil
+
+Den Store-RC weiterentwickeln und flzplaner ausschließlich als Suite-Teil positionieren — Mehrwert durch Konflikt-Events mit flzcalendar und Urlaubs-Hinweise von flzurlaub —, nicht als Einzelprodukt gegen Aplano/M365 Shifts. Begründung: Gegen WFM-SaaS ist nur der Suite-Kontext mit Konflikt-Events und DSGVO-Argument konkurrenzfähig (Parent `docs/market-analysis/roadmap-empfehlungen.md` §1 P1 und §4, `docs/market-analysis/produkte/flzplaner.md`).
+Status: offen.
+
+### MKT-PLAN-02 – PDF-Export „Alle meine Einsätze" und maschinenlesbaren Export umsetzen
+
+Den bereits geplanten PDF-Export „Alle meine Einsätze" umsetzen sowie einen allgemeinen maschinenlesbaren Export (Art. 20 DSGVO / Data Act). Begründung: Export-/Portabilitätslücken sind P0-Lücken, die vor der Vermarktung geschlossen werden müssen (Parent `docs/market-analysis/roadmap-empfehlungen.md` §1 und §3, `docs/market-analysis/produkte/flzplaner.md`).
+Status: offen.
