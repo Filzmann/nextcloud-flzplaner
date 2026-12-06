@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; l10n-Kataloge synchronisiert.
+
 ## 0.7.0-rc.3 (2026-12-01)
 
 - Version bump, damit `occ upgrade` die Migration Version000009Date202610270001
