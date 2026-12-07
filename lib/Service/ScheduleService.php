@@ -407,7 +407,7 @@ class ScheduleService {
      * @return array{content: string, filename: string, content_type: string}
      */
     public function export(string $assistantUid, string $format): array {
-        if (!in_array($format, ['json', 'csv'], true)) {
+        if (!in_array($format, ['json', 'csv', 'pdf'], true)) {
             throw new \InvalidArgumentException('Ungültiges Exportformat.');
         }
 
@@ -429,6 +429,36 @@ class ScheduleService {
         );
 
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        if ($format === 'pdf') {
+            $lines = [
+                'Filzmann Assistenzplanung - Alle meine Einsaetze',
+                'Export vom ' . $now->format('Y-m-d') . ' UTC, Assistent: ' . $assistantUid . ', Anzahl: ' . count($rows),
+                '',
+                'Datum      Team      Monat      Segment  Schicht            Beginn  Ende    Quelle    Praferenz  Notiz',
+            ];
+            foreach ($rows as $row) {
+                $lines[] = implode('  ', [
+                    $row['work_date'],
+                    $row['team_code'],
+                    $row['plan_month'],
+                    $row['segment_key'],
+                    $row['label'],
+                    $row['starts_at'],
+                    $row['ends_at'],
+                    $row['assignment_source'],
+                    $row['preference'],
+                    $row['candidate_note'],
+                ]);
+            }
+            $writer = new PdfExportWriter('Alle meine Einsaetze');
+            $writer->addLines($lines);
+
+            return [
+                'content' => $writer->build(),
+                'filename' => sprintf('flzplaner-export-%s-%s.pdf', $assistantUid, $now->format('Y-m-d')),
+                'content_type' => 'application/pdf',
+            ];
+        }
         if ($format === 'csv') {
             $handle = fopen('php://temp', 'r+');
             fputcsv($handle, ['slot_id', 'team_code', 'plan_month', 'work_date', 'segment_key', 'label', 'starts_at', 'ends_at', 'assignment_source', 'preference', 'candidate_note'], ',', '"', '\\');

@@ -5,7 +5,7 @@ return [
         ['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
 
         ['name' => 'api#state', 'url' => '/api/state', 'verb' => 'GET'],
-        ['name' => 'api#export', 'url' => '/api/export/{format}', 'verb' => 'GET', 'requirements' => ['format' => 'json|csv']],
+        ['name' => 'api#export', 'url' => '/api/export/{format}', 'verb' => 'GET', 'requirements' => ['format' => 'json|csv|pdf']],
         ['name' => 'api#monthPlan', 'url' => '/api/teams/{teamCode}/months/{month}', 'verb' => 'GET'],
         ['name' => 'api#transitionMonthStatus', 'url' => '/api/teams/{teamCode}/months/{month}/status', 'verb' => 'POST'],
         ['name' => 'api#saveTeamSettings', 'url' => '/api/teams/{teamCode}/settings', 'verb' => 'POST'],

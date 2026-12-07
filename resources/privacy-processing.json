@@ -128,7 +128,7 @@
         "other_outputs": [
           "Gemeinsamer Monatsplan für das jeweilige Assistenzteam",
           "Persönliche und für die EB erforderliche Auslastungsdarstellung",
-          "Maschinenlesbarer Eigenexport aller eigenen Einsätze als JSON/CSV über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
+          "Maschinenlesbarer Eigenexport aller eigenen Einsätze als JSON/CSV/PDF über GET /api/export/{format} (Art. 20 DSGVO / EU Data Act; nur eigene UID, serverseitig erzwungen)"
         ],
         "minimization": "Ausgaben auf den erforderlichen Team- und Subject-Scope begrenzen; freie Texte nicht ungeprüft in Datenschutzberichte übernehmen."
       },

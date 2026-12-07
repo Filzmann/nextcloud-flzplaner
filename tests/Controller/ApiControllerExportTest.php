@@ -224,6 +224,22 @@ namespace {
         throw new \RuntimeException('CSV-Content-Type/Dateiname falsch.');
     }
 
+    // 3b) PDF-Export: valides PDF mit eigenem Titel, application/pdf.
+    $response = $controller->export('pdf');
+    if (!$response instanceof \OCP\AppFramework\Http\DataDownloadResponse) {
+        throw new \RuntimeException('PDF-Export muss ein DataDownloadResponse liefern.');
+    }
+    $content = $response->getContent();
+    if (!str_starts_with($content, '%PDF-') || !str_ends_with($content, "%%EOF\n") || !str_contains($content, 'xref')) {
+        throw new \RuntimeException('PDF muss valides Geruest (Header/xref/%%EOF) liefern.');
+    }
+    if (str_contains($content, 'fremder Eintrag')) {
+        throw new \RuntimeException('PDF-Export darf keine Fremddaten enthalten.');
+    }
+    if ($response->getContentType() !== 'application/pdf' || !str_ends_with($response->getFilename(), '.pdf') || !str_starts_with($response->getFilename(), 'flzplaner-export-alice-')) {
+        throw new \RuntimeException('PDF-Content-Type/Dateiname falsch.');
+    }
+
     // 4) Ungültiges Format: 400, Store wird nicht gelesen.
     $store->lastAssistantUid = null;
     $response = $controller->export('xml');
