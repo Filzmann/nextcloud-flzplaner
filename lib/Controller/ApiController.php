@@ -12,6 +12,7 @@ use OCA\FlzPlaner\Service\TeamSettingsService;
 use OCA\FlzPlaner\Service\WorkloadPreferenceService;
 use OCA\FlzPlaner\Service\FixedShiftService;
 use OCA\FlzPlaner\Service\PlanerPermissionPolicy;
+use OCA\FlzPlaner\Service\RoomBookingException;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Controller\ApiResponder;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -163,12 +164,20 @@ class ApiController extends Controller {
     }
 
     #[NoAdminRequired]
-    public function addShiftCandidate(string $teamCode, string $month, int $slotId, string $targetUid = ''): DataResponse {
-        return $this->responder->respond(function () use ($teamCode, $month, $slotId, $targetUid): array {
+    public function addShiftCandidate(string $teamCode, string $month, int $slotId, string $targetUid = '', int $roomId = 0): DataResponse {
+        return $this->responder->respond(function () use ($teamCode, $month, $slotId, $targetUid, $roomId): DataResponse|array {
             $team = $this->teamAccess->assertTeamAccess($teamCode);
-            $this->scheduleService->addCandidate($team, $month, $slotId, $targetUid, $this->teamAccess->currentUserId());
+            try {
+                $room = $this->scheduleService->addCandidate($team, $month, $slotId, $targetUid, $this->teamAccess->currentUserId(), $roomId);
+            } catch (RoomBookingException $error) {
+                return new DataResponse(['ok' => false, 'message' => $error->getMessage()], match ($error->status) {
+                    'conflict' => Http::STATUS_CONFLICT,
+                    'denied' => Http::STATUS_FORBIDDEN,
+                    default => Http::STATUS_BAD_REQUEST,
+                });
+            }
 
-            return ['ok' => true];
+            return $room === null ? ['ok' => true] : ['ok' => true, 'room' => $room];
         }, [$this->logger, 'error'], 'add_shift_candidate', [
             'team_code' => $teamCode,
             'month' => $month,

@@ -24,7 +24,8 @@ class ScheduleService {
         private TeamAccessService $teamAccess,
         private PlanningHintService $planningHints,
         private WorkloadPreferenceService $workloadPreferences,
-        private FixedShiftService $fixedShifts
+        private FixedShiftService $fixedShifts,
+        private ?RoomBookingGateway $rooms = null
     ) {
     }
 
@@ -110,7 +111,10 @@ class ScheduleService {
         ];
     }
 
-    public function addCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid): void {
+    /**
+     * @return array{status: string, booking: array<string, mixed>|null}|null Raumbuchung bei roomId > 0, sonst null.
+     */
+    public function addCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid, int $roomId = 0): ?array {
         $month = $this->shiftConfig->normalizeMonth($month);
         if ($targetUid === '') {
             if ($team->hasPermission(PlanerPermissionPolicy::ASSIGNMENT_MANAGE_TEAM)) {
@@ -128,10 +132,44 @@ class ScheduleService {
         $requestedSlot = $this->requireSlot($slotId, $team->code, $month);
         $this->planningHints->assertAvailableForSlot($requestedSlot, $targetUid);
 
+        // Optionale Direktbuchung (flzrooms V1, fail-closed): Der Raum wird vor
+        // dem Kandidateneintrag gebucht, damit bei belegtem Raum kein verwaister
+        // Eintrag entsteht. Restrisiko: zwischen Buchung und Store-Schreibzugriff
+        // kann ein Race eine verwaiste Buchung erzeugen (durch Actor stornierbar).
+        $roomBooking = null;
+        if ($roomId > 0) {
+            $roomBooking = $this->bookSlotRoom($requestedSlot, $targetUid, $currentUid, $roomId);
+        }
+
         $this->withMutableMonth($team->code, $month, $currentUid, function () use ($slotId, $team, $month, $targetUid, $currentUid): void {
             $slot = $this->requireSlot($slotId, $team->code, $month);
             $this->store->addCandidate($slot->id, $targetUid, $currentUid);
         });
+
+        return $roomBooking;
+    }
+
+    /**
+     * @return array{status: string, booking: array<string, mixed>|null}
+     */
+    private function bookSlotRoom(ShiftSlot $slot, string $targetUid, string $currentUid, int $roomId): array {
+        if ($this->rooms === null || !$this->rooms->isRoomBookingAvailable()) {
+            throw new RoomBookingException('Der Raumbuchungsdienst ist nicht verfügbar.', 'unavailable');
+        }
+        $start = new DateTimeImmutable($slot->workDate . ' ' . $slot->startsAt);
+        $end = new DateTimeImmutable($slot->workDate . ' ' . $slot->endsAt);
+        if ($end <= $start) {
+            $end = $end->modify('+1 day');
+        }
+        $title = trim($slot->label) !== '' ? $slot->label : 'Dienst';
+        $result = $this->rooms->bookRoom($roomId, $start, $end, $title, $targetUid, $currentUid);
+
+        return match ($result['status']) {
+            'booked' => $result,
+            'conflict' => throw new RoomBookingException('Der Raum ist zu diesem Zeitpunkt bereits belegt.', 'conflict'),
+            'denied' => throw new RoomBookingException('Die Raumbuchung wurde verweigert.', 'denied'),
+            default => throw new RoomBookingException('Der Raum konnte nicht gebucht werden.', 'invalid'),
+        };
     }
 
     public function removeCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid): void {
