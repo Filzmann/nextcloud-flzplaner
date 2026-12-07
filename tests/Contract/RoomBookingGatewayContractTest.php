@@ -37,7 +37,7 @@ namespace OCA\FlzPlaner\Tests\Contract {
     use function OCA\FlzPlaner\Tests\assertSameValue;
 
     // Drift-Check: Der Consumer muss gegen die echte Provider-Datei passen.
-    $providerFile = dirname(__DIR__, 3) . '/flzroom/lib/PublicApi/V1/RoomBookingRequestEvent.php';
+    $providerFile = dirname(__DIR__, 2) . '/../flzroom/lib/PublicApi/V1/RoomBookingRequestEvent.php';
     if (!is_file($providerFile)) throw new \RuntimeException('Provider-Vertrag fehlt: ' . $providerFile);
     $providerSource = (string)file_get_contents($providerFile);
     foreach (['CONTRACT_VERSION', 'function respond(', 'function status(', 'function booking(', 'function subjectUid(', 'function actorUid('] as $needle) {
