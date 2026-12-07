@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Datenexport „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act, additiv): `GET /api/export/{json|csv}` liefert alle eigenen aktiven Schichtzuweisungen als JSON/CSV-Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session, 400 bei ungültigem Format). `ShiftPlanRepository::findAssignmentsByAssistantUid` + `ScheduleService::export` + `ApiController::export`; TDD `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping und Fremddaten-Ausschluss), Routen-Vertrag `tests/RouteContractTest.php`, Attribute-Smoke um `export` erweitert. PHP-/JS-Suiten grün; l10n-Kataloge (en/en_GB/de/de_DE + en.js/en_GB.js), `resources/privacy-processing.json` (`exports_and_reports`) und HANDBUCH aktualisiert.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; l10n-Kataloge synchronisiert.
 
 ## 0.7.0-rc.3 (2026-12-01)

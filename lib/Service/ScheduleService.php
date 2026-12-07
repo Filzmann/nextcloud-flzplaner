@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\FlzPlaner\Service;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OCA\FlzPlaner\Model\ShiftCandidate;
 use OCA\FlzPlaner\Model\ShiftSlot;
 use OCA\FlzPlaner\Model\Team;
@@ -396,6 +398,68 @@ class ScheduleService {
         }
 
         return $note;
+    }
+
+    /**
+     * Maschinenlesbarer Export aller eigenen Einsätze (Art. 20 DSGVO / EU Data Act).
+     * Nur aktive Zuweisungen des aufrufenden Assistenten; Format json oder csv.
+     *
+     * @return array{content: string, filename: string, content_type: string}
+     */
+    public function export(string $assistantUid, string $format): array {
+        if (!in_array($format, ['json', 'csv'], true)) {
+            throw new \InvalidArgumentException('Ungültiges Exportformat.');
+        }
+
+        $rows = array_map(
+            static fn(array $assignment): array => [
+                'slot_id' => (int)$assignment['id'],
+                'team_code' => (string)$assignment['team_code'],
+                'plan_month' => (string)$assignment['plan_month'],
+                'work_date' => (string)$assignment['work_date'],
+                'segment_key' => (string)$assignment['segment_key'],
+                'label' => (string)$assignment['label'],
+                'starts_at' => (string)$assignment['starts_at'],
+                'ends_at' => (string)$assignment['ends_at'],
+                'assignment_source' => (string)($assignment['assignment_source'] ?? ''),
+                'preference' => (string)($assignment['preference'] ?? ''),
+                'candidate_note' => (string)($assignment['candidate_note'] ?? ''),
+            ],
+            $this->store->assignmentsForAssistant($assistantUid),
+        );
+
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        if ($format === 'csv') {
+            $handle = fopen('php://temp', 'r+');
+            fputcsv($handle, ['slot_id', 'team_code', 'plan_month', 'work_date', 'segment_key', 'label', 'starts_at', 'ends_at', 'assignment_source', 'preference', 'candidate_note'], ',', '"', '\\');
+            foreach ($rows as $row) {
+                fputcsv($handle, $row, ',', '"', '\\');
+            }
+            rewind($handle);
+            $content = (string)stream_get_contents($handle);
+            fclose($handle);
+
+            return [
+                'content' => $content,
+                'filename' => sprintf('flzplaner-export-%s-%s.csv', $assistantUid, $now->format('Y-m-d')),
+                'content_type' => 'text/csv; charset=utf-8',
+            ];
+        }
+
+        $payload = [
+            'app' => 'flzplaner',
+            'format' => 'json',
+            'exported_at' => $now->format('c'),
+            'assistant_uid' => $assistantUid,
+            'count' => count($rows),
+            'assignments' => $rows,
+        ];
+
+        return [
+            'content' => (string)json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'filename' => sprintf('flzplaner-export-%s-%s.json', $assistantUid, $now->format('Y-m-d')),
+            'content_type' => 'application/json; charset=utf-8',
+        ];
     }
 
     private function assertPermission(Team $team, string $permission): void {

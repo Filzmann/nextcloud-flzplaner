@@ -91,6 +91,37 @@ class ShiftPlanRepository {
         ];
     }
 
+    /**
+     * Alle aktiven Slot-Zuweisungen eines Assistenten über alle Teams und Monate
+     * (Export „Alle meine Einsätze", Art. 20 DSGVO / Data Act).
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function findAssignmentsByAssistantUid(string $assistantUid): array {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select(
+            's.id',
+            's.team_code',
+            's.plan_month',
+            's.work_date',
+            's.segment_key',
+            's.label',
+            's.starts_at',
+            's.ends_at',
+            'c.assignment_source',
+            'c.preference',
+            'c.candidate_note'
+        )
+            ->from('flz_planer_shift_slots', 's')
+            ->innerJoin('s', 'flz_planer_shift_candidates', 'c', $qb->expr()->eq('c.slot_id', 's.id'))
+            ->where($qb->expr()->eq('c.assistant_uid', $qb->createNamedParameter($assistantUid)))
+            ->andWhere($qb->expr()->eq('c.fixed_deleted', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
+            ->orderBy('s.work_date', 'ASC')
+            ->addOrderBy('s.id', 'ASC');
+
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
     public function findSlotsForMonth(string $teamCode, string $month): array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')

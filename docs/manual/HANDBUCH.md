@@ -12,6 +12,14 @@ Die wichtigsten Bedienschritte im Überblick:
 
 ![Bedienung mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
+**Datenexport „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act):** Über
+`GET /api/export/json` oder `GET /api/export/csv` laden Sie alle Ihre eigenen
+Schichtzuweisungen als maschinenlesbare Datei herunter (JSON bzw. CSV mit den
+Spalten `slot_id`, `team_code`, `plan_month`, `work_date`, `segment_key`,
+`label`, `starts_at`, `ends_at`, `assignment_source`, `preference`,
+`candidate_note`). Der Export enthält ausschließlich Ihre eigenen aktiven
+Zuweisungen; die Prüfung erfolgt serverseitig an der angemeldeten Sitzung.
+
 ## Für Administratorinnen und Administratoren
 
 Die App wird in der App-Verwaltung von Nextcloud aktiviert und im eigenen

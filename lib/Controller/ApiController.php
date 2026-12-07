@@ -14,9 +14,12 @@ use OCA\FlzPlaner\Service\FixedShiftService;
 use OCA\FlzPlaner\Service\PlanerPermissionPolicy;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Controller\ApiResponder;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 
@@ -64,6 +67,35 @@ class ApiController extends Controller {
                 'notice' => $this->t('Assistenzteams und Koordinationsrechte folgen den gemeinsamen Filzmann-Organisationseinstellungen.'),
             ];
         }, [$this->logger, 'error'], 'state');
+    }
+
+    /**
+     * Export „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act): nur eigene,
+     * aktive Zuweisungen des angemeldeten Assistenten als JSON- oder CSV-Download.
+     */
+    #[NoAdminRequired, NoCSRFRequired]
+    public function export(string $format): DataDownloadResponse|JSONResponse {
+        try {
+            $uid = $this->teamAccess->currentUserId();
+        } catch (\RuntimeException) {
+            return new JSONResponse(['error' => $this->t('Nicht angemeldet.')], Http::STATUS_FORBIDDEN);
+        }
+
+        try {
+            $export = $this->scheduleService->export($uid, $format);
+
+            return new DataDownloadResponse($export['content'], $export['filename'], $export['content_type']);
+        } catch (\InvalidArgumentException) {
+            return new JSONResponse(['error' => $this->t('Ungültiges Exportformat.')], Http::STATUS_BAD_REQUEST);
+        } catch (\Throwable $error) {
+            $this->logger->error('Export fehlgeschlagen: ' . $error->getMessage(), [
+                'app' => Application::APP_ID,
+                'export_format' => $format,
+                'exception' => $error,
+            ]);
+
+            return new JSONResponse(['error' => $this->t('Der Export konnte nicht erstellt werden.')], Http::STATUS_INTERNAL_SERVER_ERROR);
+        }
     }
 
     #[NoAdminRequired, NoCSRFRequired]
