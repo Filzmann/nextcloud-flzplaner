@@ -7,6 +7,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ## Aktueller Fokus
 
+- Staging-Pass 2026-12-08 (DDEV, NC 35.0.3.2): http-smoke, access-matrix, integration, privacy alle OK. `access-http-smoke.sh` 403 bei Basic-Auth (erwartet Session-Cookie-Login) — Skript-Limitation, access-matrix-smoke grün. Verbleibend: mobile Browser-Abnahme.
 - Den umgesetzten temporären Admin-Vollzugriff einschließlich DPO-/zuständiger
   EB-Steuerung, Rollenmatrix, CSRF und Tastaturbedienung in DDEV und auf
   Staging abnehmen.
