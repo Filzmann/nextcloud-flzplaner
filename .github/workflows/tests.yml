@@ -39,6 +39,12 @@ jobs:
           repository: Filzmann/nextcloud-flz-organization
           ref: bcd5b03fab962feef08720d13ee340b043855488
           path: flz_organization
+      - name: Raumplaner-Provider für Vertragstests auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/nextcloud-flzrooms
+          ref: e58da0f659d14095dcd9ba858832cb6ca54e29ef
+          path: flzrooms
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
         with:
@@ -84,6 +90,12 @@ jobs:
           repository: Filzmann/nextcloud-flz-organization
           ref: bcd5b03fab962feef08720d13ee340b043855488
           path: flz_organization
+      - name: Raumplaner-Provider für Vertragstests auschecken
+        uses: actions/checkout@v7
+        with:
+          repository: Filzmann/nextcloud-flzrooms
+          ref: e58da0f659d14095dcd9ba858832cb6ca54e29ef
+          path: flzrooms
       - name: Node.js einrichten
         uses: actions/setup-node@v6
         with:
