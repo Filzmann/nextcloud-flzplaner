@@ -16,4 +16,12 @@ foreach (['api#addShiftCandidate', 'api#removeShiftCandidate', 'api#updateCandid
     }
 }
 
+$exportRequirement = $byName['api#export']['requirements']['format'] ?? null;
+if ($exportRequirement !== 'json|csv|pdf') {
+    throw new RuntimeException('api#export muss das Format bereits an der Route auf json|csv|pdf beschränken.');
+}
+if (($byName['api#export']['verb'] ?? '') !== 'GET') {
+    throw new RuntimeException('api#export muss ein schreibfreier GET-Endpunkt bleiben.');
+}
+
 echo 'FlzPlaner route contract tests passed' . PHP_EOL;

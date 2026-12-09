@@ -9,7 +9,7 @@ $script = is_file($root . '/js/admin-access.js') ? (string)file_get_contents($ro
 $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string)file_get_contents($root . '/js/shared/overlay.js') : '';
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');
 $migration = (string)file_get_contents($root . '/lib/Migration/Version000005Date202608250001.php');
-$service = (string)file_get_contents($root . '/lib/Service/TemporaryAdminAccessService.php');
+$application = (string)file_get_contents($root . '/lib/AppInfo/Application.php');
 $pageController = (string)file_get_contents($root . '/lib/Controller/PageController.php');
 $accessController = (string)file_get_contents($root . '/lib/Controller/TemporaryAdminAccessController.php');
 
@@ -64,8 +64,13 @@ foreach (['canManageAdminAccess', 'showMissingAdminGrant'] as $value) {
 if (!str_contains($pageController, "'showAdminAccessLink'")) throw new RuntimeException('Rollenabhängige Eintrittsgrenze fehlt: showAdminAccessLink');
 if (!str_contains($pageController, "'showAdminAccessLink' => \$canManageAdminAccess && \$showMissingAdminGrant")) throw new RuntimeException('Direktlink ist nicht auf gleichzeitige Datenschutz- und Adminrolle begrenzt.');
 if (str_contains($accessController, 'PublicPage')) throw new RuntimeException('Freigaberouten dürfen nicht öffentlich erreichbar sein.');
-foreach (['PlanerPermissionPolicy', 'PlanerPermissionSourceInterface', 'mayManageTemporaryAdminGrants'] as $value) {
-    if (!str_contains($service, $value)) throw new RuntimeException('Serverseitige DPO-/Team-EB-Grenze fehlt: ' . $value);
+// ADR 0004: Der AdminAccess-Stack kommt aus dem Kategorie-A-Bundle; Tabelle und app-lokale
+// Manager-Policy (Datenschutzbeauftragte oder EB mit ASN-Team) bleiben app-lokal in der DI konfiguriert.
+foreach (['OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\AdminAccess\\DbTemporaryAdminAccessRepository', 'flz_planer_admin_access', 'PlanerTemporaryAdminAccessManagerPolicy', 'Datenschutzbeauftragte', 'TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class'] as $value) {
+    if (!str_contains($application, $value)) throw new RuntimeException('AdminAccess-DI-Registrierung fehlt in Application.php: ' . $value);
+}
+foreach (['lib/Service/TemporaryAdminAccessService.php', 'lib/Service/TemporaryAdminAccessChecker.php', 'lib/Service/TemporaryAdminAccessDeniedException.php', 'lib/Repository/TemporaryAdminAccessRepository.php', 'lib/Repository/TemporaryAdminAccessRepositoryInterface.php'] as $removed) {
+    if (is_file($root . '/' . $removed)) throw new RuntimeException('App-lokaler AdminAccess-Bestand darf nicht mehr existieren: ' . $removed);
 }
 
 echo "FlzPlaner admin full access overlay contract tests passed\n";

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Optionaler flzrooms-Consumer für Direktbuchung (Cross-App-Sonderlauf, freigegeben Simon): neuer fail-closed `RoomBookingGateway` (Capability-Discovery via flz_organization V1 `ROOM_BOOKING_WRITE`, `class_exists`-Guards, kein Event ohne Provider) konsumiert den öffentlichen flzrooms-V1-Vertrag `RoomBookingRequestEvent`. `POST .../candidates` akzeptiert optional `roomId` (additiv): `ScheduleService::addCandidate` bucht den Raum vor dem Kandidateneintrag (Slot-Zeiten aus work_date + starts/ends, Über-Nacht-Segmente auf Folgetag), wirft bei Konflikt/Verweigerung `RoomBookingException` (HTTP 409/403/400), ohne roomId unverändertes Verhalten. Vertragstest `tests/Contract/RoomBookingGatewayContractTest.php` inkl. Drift-Check gegen die echte Provider-Datei, Konflikt ohne Orphan, Provider fehlt fail-closed, Über-Nacht-Slot; PHP-/JS-Suiten grün.
+
+- Datenexport „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act, additiv; MKT-PLAN-02 vollständig): `GET /api/export/{json|csv|pdf}` liefert alle eigenen aktiven Schichtzuweisungen als Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session, 400 bei ungültigem Format). JSON/CSV über `ShiftPlanRepository::findAssignmentsByAssistantUid` + `ScheduleService::export` + `ApiController::export`; PDF über neuen dependency-freien `PdfExportWriter` (PDF 1.4, Helvetica/WinAnsi, automatische Paginierung). TDD: `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, PDF-Gerüst, Fremddaten-Ausschluss) und `tests/Service/PdfExportWriterTest.php` (Header/xref/EOF, Escaping, Paginierung); Routen-Vertrag `json|csv|pdf`. PHP-/JS-Suiten grün; l10n-Kataloge, `resources/privacy-processing.json` und HANDBUCH aktualisiert.
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; l10n-Kataloge synchronisiert.
+
 ## 0.7.0-rc.3 (2026-12-01)
 
 - Version bump, damit `occ upgrade` die Migration Version000009Date202610270001
@@ -9,6 +16,25 @@
 
 ## Unreleased
 
+- `PlanerPermissionProvider` projiziert Team-Regeln nicht mehr pro Team (bisher
+  10 Regeln × N Teams), sondern eine Regel pro Berechtigung mit Objekt
+  „Eigenes Assistenzteam“ und Scope `team:own`: Bedingung `any(all team groups)`,
+  eigene Regeln `all([any(teams), self()])`, EB-Regeln `all([any(teams), group(eb)])`.
+  Die Berechtigungsmatrix zeigt dadurch 13 statt 63 Zeilen; das fachliche
+  Berechtigungsverhalten ist unverändert (TDD: `tests/Service/PermissionProviderTest.php`
+  red→green umgeschrieben, PHP-/JS-Suiten grün).
+- Standalone-Navigation auf das zentrale Modul `SuiteNavigation` aus
+  `flz_shared` 0.5.0 umgestellt: `lib/Listener/StandaloneNavigationListener.php`
+  ist eine dünne Subklasse des Vendor-Listeners (`SuiteMenuReader` +
+  `StandaloneNavigationListener` unter
+  `OCA\FlzPlaner\Vendor\Filzmann\Shared\SuiteNavigation`); der
+  orgsuite-SuiteMenuCapability-Vertrag wird ausschließlich über die öffentliche
+  `OCP\Capabilities\ICapabilitiesManager`-API gelesen. App-lokal bleiben App-ID,
+  Suite (`flz`) und der byte-identische Navigationseintrag (id `flzplaner`,
+  order 81, Name „Assistenzplanung“, Route `flzplaner.page.index`). Der
+  menu_apps-Fallback (eigener Eintrag, wenn die eigene App-ID im Suite-Menü
+  fehlt) gilt nun verbindlich (SuiteMenu-Vertrag 2026-12-01). Vendor-Bundle auf
+  flz-shared 0.5.0 aktualisiert.
 - 2026-11-29: Die lokale Abnahmevorlage geleert. Der historische Entwurfsstand
   vom 02.08.2026 hatte A1–A4 als erfolgreich markiert, 0 fehlgeschlagene und
   19 nicht geprüfte Fälle; er nannte fehlende Planstatus/Änderungssperre,

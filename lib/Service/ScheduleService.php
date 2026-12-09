@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\FlzPlaner\Service;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OCA\FlzPlaner\Model\ShiftCandidate;
 use OCA\FlzPlaner\Model\ShiftSlot;
 use OCA\FlzPlaner\Model\Team;
@@ -22,7 +24,8 @@ class ScheduleService {
         private TeamAccessService $teamAccess,
         private PlanningHintService $planningHints,
         private WorkloadPreferenceService $workloadPreferences,
-        private FixedShiftService $fixedShifts
+        private FixedShiftService $fixedShifts,
+        private ?RoomBookingGateway $rooms = null
     ) {
     }
 
@@ -108,7 +111,10 @@ class ScheduleService {
         ];
     }
 
-    public function addCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid): void {
+    /**
+     * @return array{status: string, booking: array<string, mixed>|null}|null Raumbuchung bei roomId > 0, sonst null.
+     */
+    public function addCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid, int $roomId = 0): ?array {
         $month = $this->shiftConfig->normalizeMonth($month);
         if ($targetUid === '') {
             if ($team->hasPermission(PlanerPermissionPolicy::ASSIGNMENT_MANAGE_TEAM)) {
@@ -126,10 +132,44 @@ class ScheduleService {
         $requestedSlot = $this->requireSlot($slotId, $team->code, $month);
         $this->planningHints->assertAvailableForSlot($requestedSlot, $targetUid);
 
+        // Optionale Direktbuchung (flzrooms V1, fail-closed): Der Raum wird vor
+        // dem Kandidateneintrag gebucht, damit bei belegtem Raum kein verwaister
+        // Eintrag entsteht. Restrisiko: zwischen Buchung und Store-Schreibzugriff
+        // kann ein Race eine verwaiste Buchung erzeugen (durch Actor stornierbar).
+        $roomBooking = null;
+        if ($roomId > 0) {
+            $roomBooking = $this->bookSlotRoom($requestedSlot, $targetUid, $currentUid, $roomId);
+        }
+
         $this->withMutableMonth($team->code, $month, $currentUid, function () use ($slotId, $team, $month, $targetUid, $currentUid): void {
             $slot = $this->requireSlot($slotId, $team->code, $month);
             $this->store->addCandidate($slot->id, $targetUid, $currentUid);
         });
+
+        return $roomBooking;
+    }
+
+    /**
+     * @return array{status: string, booking: array<string, mixed>|null}
+     */
+    private function bookSlotRoom(ShiftSlot $slot, string $targetUid, string $currentUid, int $roomId): array {
+        if ($this->rooms === null || !$this->rooms->isRoomBookingAvailable()) {
+            throw new RoomBookingException('Der Raumbuchungsdienst ist nicht verfügbar.', 'unavailable');
+        }
+        $start = new DateTimeImmutable($slot->workDate . ' ' . $slot->startsAt);
+        $end = new DateTimeImmutable($slot->workDate . ' ' . $slot->endsAt);
+        if ($end <= $start) {
+            $end = $end->modify('+1 day');
+        }
+        $title = trim($slot->label) !== '' ? $slot->label : 'Dienst';
+        $result = $this->rooms->bookRoom($roomId, $start, $end, $title, $targetUid, $currentUid);
+
+        return match ($result['status']) {
+            'booked' => $result,
+            'conflict' => throw new RoomBookingException('Der Raum ist zu diesem Zeitpunkt bereits belegt.', 'conflict'),
+            'denied' => throw new RoomBookingException('Die Raumbuchung wurde verweigert.', 'denied'),
+            default => throw new RoomBookingException('Der Raum konnte nicht gebucht werden.', 'invalid'),
+        };
     }
 
     public function removeCandidate(Team $team, string $month, int $slotId, string $targetUid, string $currentUid): void {
@@ -396,6 +436,98 @@ class ScheduleService {
         }
 
         return $note;
+    }
+
+    /**
+     * Maschinenlesbarer Export aller eigenen Einsätze (Art. 20 DSGVO / EU Data Act).
+     * Nur aktive Zuweisungen des aufrufenden Assistenten; Format json oder csv.
+     *
+     * @return array{content: string, filename: string, content_type: string}
+     */
+    public function export(string $assistantUid, string $format): array {
+        if (!in_array($format, ['json', 'csv', 'pdf'], true)) {
+            throw new \InvalidArgumentException('Ungültiges Exportformat.');
+        }
+
+        $rows = array_map(
+            static fn(array $assignment): array => [
+                'slot_id' => (int)$assignment['id'],
+                'team_code' => (string)$assignment['team_code'],
+                'plan_month' => (string)$assignment['plan_month'],
+                'work_date' => (string)$assignment['work_date'],
+                'segment_key' => (string)$assignment['segment_key'],
+                'label' => (string)$assignment['label'],
+                'starts_at' => (string)$assignment['starts_at'],
+                'ends_at' => (string)$assignment['ends_at'],
+                'assignment_source' => (string)($assignment['assignment_source'] ?? ''),
+                'preference' => (string)($assignment['preference'] ?? ''),
+                'candidate_note' => (string)($assignment['candidate_note'] ?? ''),
+            ],
+            $this->store->assignmentsForAssistant($assistantUid),
+        );
+
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        if ($format === 'pdf') {
+            $lines = [
+                'Filzmann Assistenzplanung - Alle meine Einsaetze',
+                'Export vom ' . $now->format('Y-m-d') . ' UTC, Assistent: ' . $assistantUid . ', Anzahl: ' . count($rows),
+                '',
+                'Datum      Team      Monat      Segment  Schicht            Beginn  Ende    Quelle    Praferenz  Notiz',
+            ];
+            foreach ($rows as $row) {
+                $lines[] = implode('  ', [
+                    $row['work_date'],
+                    $row['team_code'],
+                    $row['plan_month'],
+                    $row['segment_key'],
+                    $row['label'],
+                    $row['starts_at'],
+                    $row['ends_at'],
+                    $row['assignment_source'],
+                    $row['preference'],
+                    $row['candidate_note'],
+                ]);
+            }
+            $writer = new PdfExportWriter('Alle meine Einsaetze');
+            $writer->addLines($lines);
+
+            return [
+                'content' => $writer->build(),
+                'filename' => sprintf('flzplaner-export-%s-%s.pdf', $assistantUid, $now->format('Y-m-d')),
+                'content_type' => 'application/pdf',
+            ];
+        }
+        if ($format === 'csv') {
+            $handle = fopen('php://temp', 'r+');
+            fputcsv($handle, ['slot_id', 'team_code', 'plan_month', 'work_date', 'segment_key', 'label', 'starts_at', 'ends_at', 'assignment_source', 'preference', 'candidate_note'], ',', '"', '\\');
+            foreach ($rows as $row) {
+                fputcsv($handle, $row, ',', '"', '\\');
+            }
+            rewind($handle);
+            $content = (string)stream_get_contents($handle);
+            fclose($handle);
+
+            return [
+                'content' => $content,
+                'filename' => sprintf('flzplaner-export-%s-%s.csv', $assistantUid, $now->format('Y-m-d')),
+                'content_type' => 'text/csv; charset=utf-8',
+            ];
+        }
+
+        $payload = [
+            'app' => 'flzplaner',
+            'format' => 'json',
+            'exported_at' => $now->format('c'),
+            'assistant_uid' => $assistantUid,
+            'count' => count($rows),
+            'assignments' => $rows,
+        ];
+
+        return [
+            'content' => (string)json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'filename' => sprintf('flzplaner-export-%s-%s.json', $assistantUid, $now->format('Y-m-d')),
+            'content_type' => 'application/json; charset=utf-8',
+        ];
     }
 
     private function assertPermission(Team $team, string $permission): void {

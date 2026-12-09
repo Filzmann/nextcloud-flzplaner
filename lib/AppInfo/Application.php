@@ -11,11 +11,14 @@ use OCA\FlzPlaner\Privacy\PlanerProcessingMetadataProviderListener;
 use OCA\FlzPlaner\Privacy\PlanerPrivacyProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
+use OCA\FlzPlaner\Service\PlanerTemporaryAdminAccessManagerPolicy;
 use OCA\FlzPlaner\Permission\NextcloudPlanerPermissionSource;
-use OCA\FlzPlaner\Repository\TemporaryAdminAccessRepository;
-use OCA\FlzPlaner\Repository\TemporaryAdminAccessRepositoryInterface;
-use OCA\FlzPlaner\Service\TemporaryAdminAccessChecker;
-use OCA\FlzPlaner\Service\TemporaryAdminAccessService;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
@@ -23,6 +26,8 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 /** Zweck: Registriert Assistenzplanfähigkeit und Standalone-Navigation im Nextcloud-Bootstrap. */
@@ -55,8 +60,14 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, PlanerProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, PlanerPermissionProviderListener::class);
         $context->registerServiceAlias(PlanerPermissionSourceInterface::class, NextcloudPlanerPermissionSource::class);
+        // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
+        // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'flz_planer_admin_access', $c->get(ILockingProvider::class)));
+        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
+        // App-lokale Fachregel: Datenschutzbeauftragte oder EB mit gültigem ASN-Team.
+        $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, PlanerTemporaryAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
-        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, TemporaryAdminAccessRepository::class);
+        $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
     }
 
     public function boot(IBootContext $context): void {

@@ -9,7 +9,7 @@ use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\FlzPlaner\AppInfo\Application;
 use OCA\FlzPlaner\Repository\ShiftPlanRepository;
-use OCA\FlzPlaner\Repository\TemporaryAdminAccessRepositoryInterface;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataEntry;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataPage;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataProvider;

@@ -3,8 +3,12 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>flzplaner</id>
     <name>Filzmann Assistenzplanung</name>
-    <summary>Wunschdienstplanung für Assistenzteams.</summary>
-    <description>Verwaltet monatliche Wunschdienstpläne für Assistenzteams auf Basis dynamischer Nextcloud-Gruppen.</description>
+    <summary>Wunschdienstplanung: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>
+    <description>Verwaltet monatliche Wunschdienstpläne für Assistenzteams auf Basis dynamischer Nextcloud-Gruppen.
+
+Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
+
+Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</description>
     <version>0.7.0-rc.3</version>
     <licence>agpl</licence>
     <author>Filzmann Software</author>

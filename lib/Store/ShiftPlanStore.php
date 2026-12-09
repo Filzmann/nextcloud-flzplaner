@@ -176,6 +176,11 @@ class ShiftPlanStore {
         return $this->repository->candidateDates($teamCode, $from, $to);
     }
 
+    /** @return list<array<string,mixed>> aktive Zuweisungen des Assistenten (Export „Alle meine Einsätze") */
+    public function assignmentsForAssistant(string $assistantUid): array {
+        return $this->repository->findAssignmentsByAssistantUid($assistantUid);
+    }
+
     public function saveDayNote(string $teamCode, string $workDate, string $note, string $updatedByUid): void {
         $this->repository->saveDayNote($teamCode, $workDate, $note, $updatedByUid);
     }
