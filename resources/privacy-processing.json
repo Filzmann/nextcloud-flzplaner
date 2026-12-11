@@ -111,17 +111,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Nach Restore erneut vorhandene vergangene Planungsdaten",
-          "planned_processing": "Erneute Anwendung der beschlossenen datenklassenspezifischen Aufbewahrungsregeln",
-          "missing_decision": "Sichere Restore-Ausführung und Wiederanlauf für bereits abgelaufene Fristen",
-          "reason": "Fristen und Maßnahmen sind entschieden; die sichere technische Restore-Ausführung fehlt.",
-          "technical_impact": "Keine automatische Löschung oder Anonymisierung nach Restore.",
-          "privacy_preserving_alternative": "Zugriff weiterhin auf aktuelle serverseitige Team- und Rollenentscheidungen begrenzen.",
-          "responsible_party": "Datenschutzbeauftragte und technische App-Verantwortung",
-          "blocking": true
-        }
+        "restore_handling": "Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."
       },
       "exports_and_reports": {
         "article_15_relevance": "Eigene Planungsdaten und Bearbeitungsreferenzen werden subjectgebunden ausgegeben; Drittpersonenkennungen und freie Drittpersonenangaben werden redigiert.",
