@@ -249,17 +249,7 @@
           "responsible_party": "ungeklärt",
           "blocking": false
         },
-        "restore_handling": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Nach Restore wieder vorhandene Freigabehistorie",
-          "planned_processing": "Erneute Anwendung der beschlossenen Retention-Regel",
-          "missing_decision": "Sichere Restore-Ausführung und Wiederanlauf für bereits abgelaufene Nachweise",
-          "reason": "Frist, Maßnahme und Nichtreaktivierung sind entschieden; die sichere technische Restore-Ausführung fehlt.",
-          "technical_impact": "Keine automatische Löschung oder Anonymisierung nach Restore.",
-          "privacy_preserving_alternative": "Freigaben anhand ihres Endzeitpunkts technisch als inaktiv behandeln.",
-          "responsible_party": "Datenschutzbeauftragte und technische App-Verantwortung",
-          "blocking": true
-        }
+        "restore_handling": "Nach Restore wird die Aufbewahrungsfrist aus dem ursprünglichen tatsächlichen Ende der Adminfreigabe neu bewertet. Bereits abgelaufene ungesperrte Historie wird erneut zur Löschung eingeplant; eine fachliche Adminfreigabe wird niemals reaktiviert. Unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe."
       },
       "exports_and_reports": {
         "article_15_relevance": "Eigene Rollen und Zeitpunkte werden subjectgebunden ausgegeben.",
@@ -270,28 +260,8 @@
       },
       "data_subject_rights": {
         "article_15": "Subjectgebundene Projektion der eigenen Beteiligung ist implementiert.",
-        "rectification": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Historische Freigabenachweise",
-          "planned_processing": "Berichtigung ohne Verlust der Auditnachvollziehbarkeit",
-          "missing_decision": "Zulässiger Korrekturweg",
-          "reason": "Eine Überschreibung könnte den Beweiswert zerstören.",
-          "technical_impact": "Kein generischer Berichtigungsbefehl wird angeboten.",
-          "privacy_preserving_alternative": "Fehler manuell prüfen und Originalwerte nicht ungeprüft verändern.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        },
-        "restriction": {
-          "status": "PRIVACY-DECISION-REQUIRED",
-          "affected_data": "Historische Freigabenachweise",
-          "planned_processing": "Einschränkung der weiteren Verarbeitung",
-          "missing_decision": "Sperrgründe und technische Wirkung",
-          "reason": "Sperrgründe und Auditfolgen sind nicht technisch ableitbar.",
-          "technical_impact": "Kein automatischer Einschränkungspfad wird angeboten.",
-          "privacy_preserving_alternative": "Zugriff auf ausdrücklich berechtigte Rollen begrenzen.",
-          "responsible_party": "ungeklärt",
-          "blocking": true
-        },
+        "rectification": "Die Freigabehistorie ist append-only (ADR 0004): Historische Einträge werden weder überschrieben noch gelöscht. Eine Berichtigung erfolgt ausschließlich durch einen neuen, auditierten Eintrag; ein generischer Berichtigungsbefehl existiert nicht.",
+        "restriction": "Eine aktive rechtliche oder datenschutzrechtliche Sperre (Hold) blockiert die Löschung und beschränkt die weitere Nutzung auf den dokumentierten Sperrzweck. Nur die autorisierte Datenschutzrolle der App darf Sperren setzen oder aufheben; die Historie bleibt berechtigten Prüfrollen vorbehalten.",
         "erasure_or_anonymization": "Vollständige Löschung sechs Monate nach dem tatsächlichen Ende ohne anonymisierten oder statistischen Restbestand; zweckgebundene Holds mit Prüftermin gehen vor. Die automatische Ausführung bleibt bis zum getesteten app-lokalen Vertrag deaktiviert."
       },
       "international_transfers": "Assistenz Dienstplanung übermittelt die Freigabehistorie nicht an Drittländer.",
