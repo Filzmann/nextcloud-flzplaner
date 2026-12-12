@@ -122,6 +122,28 @@ class ShiftPlanRepository {
         return $qb->executeQuery()->fetchAllAssociative();
     }
 
+    /** @return list<string> */
+    public function distinctTeamCodes(): array {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('team_code')
+            ->distinct()
+            ->from('flz_planer_shift_slots')
+            ->orderBy('team_code', 'ASC');
+
+        return array_map('strval', $qb->executeQuery()->fetchFirstColumn());
+    }
+
+    public function countEnabledSlots(string $teamCode, string $month): int {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select($qb->func()->count('*', 'slot_count'))
+            ->from('flz_planer_shift_slots')
+            ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)))
+            ->andWhere($qb->expr()->eq('plan_month', $qb->createNamedParameter($month)))
+            ->andWhere($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
+
+        return (int)$qb->executeQuery()->fetchOne();
+    }
+
     public function findSlotsForMonth(string $teamCode, string $month): array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')

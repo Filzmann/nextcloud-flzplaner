@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzPlaner\AppInfo;
 
 use OCA\FlzPlaner\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzPlaner\Listener\PlannedShiftQueryListener;
 use OCA\FlzPlaner\Listener\ScheduleConflictQueryListener;
 use OCA\FlzPlaner\Listener\StandaloneNavigationListener;
 use OCA\FlzPlaner\Privacy\PlanerProcessingMetadataProviderListener;
@@ -13,6 +14,7 @@ use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
 use OCA\FlzPlaner\Service\PlanerTemporaryAdminAccessManagerPolicy;
 use OCA\FlzPlaner\Permission\NextcloudPlanerPermissionSource;
+use OCA\FlzPlaner\PublicApi\V1\PlannedShiftQueryEvent;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
@@ -55,6 +57,7 @@ class Application extends App implements IBootstrap {
             );
         }
 
+        $context->registerEventListener(PlannedShiftQueryEvent::class, PlannedShiftQueryListener::class);
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, PlanerPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, PlanerProcessingMetadataProviderListener::class);
