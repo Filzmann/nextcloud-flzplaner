@@ -341,6 +341,9 @@
     "von maximal": "of at most",
     "von mindestens": "of at least",
     "wurden als Demoteams angelegt.": "were created as demo teams.",
-    "Über persönlichem Maximum": "Above personal maximum"
+    "Über persönlichem Maximum": "Above personal maximum",
+    "Ungültiger Abfragezeitraum.": "Invalid query period.",
+    "Ungültiger Team-Code.": "Invalid team code.",
+    "Soll-Schichtzahl darf nicht negativ sein.": "Planned shift count must not be negative."
   }
 }

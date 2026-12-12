@@ -342,7 +342,10 @@
     "von maximal": "von maximal",
     "von mindestens": "von mindestens",
     "wurden als Demoteams angelegt.": "wurden als Demoteams angelegt.",
-    "Über persönlichem Maximum": "Über persönlichem Maximum"
+    "Über persönlichem Maximum": "Über persönlichem Maximum",
+    "Ungültiger Abfragezeitraum.": "Ungültiger Abfragezeitraum.",
+    "Ungültiger Team-Code.": "Ungültiger Team-Code.",
+    "Soll-Schichtzahl darf nicht negativ sein.": "Soll-Schichtzahl darf nicht negativ sein."
   },
   "": ""
 }
