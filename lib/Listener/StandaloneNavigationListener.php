@@ -31,7 +31,6 @@ use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 final class StandaloneNavigationListener extends SuiteStandaloneNavigationListener {
     public const ORDER = 81;
     private const APP_ID = 'flzplaner';
-    private const SUITE = 'flz';
 
     public function __construct(
         IUserSession $userSession,
@@ -47,7 +46,7 @@ final class StandaloneNavigationListener extends SuiteStandaloneNavigationListen
             $navigation,
             new SuiteMenuReader($capabilitiesManager),
             self::APP_ID,
-            self::SUITE,
+            \OCA\FlzPlaner\ProductFamily\ProductFamily::FAMILY,
             fn (): array => [
                 'id' => self::APP_ID,
                 'type' => INavigationManager::TYPE_APPS,
