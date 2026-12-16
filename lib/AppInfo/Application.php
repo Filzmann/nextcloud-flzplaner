@@ -42,6 +42,7 @@ class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
+        $context->registerCapability(\OCA\FlzPlaner\Capability\ProductFamilyCapability::class);
         // Nur Event-Listener registrieren, wenn die Event-Klassen existieren (Provider-Apps verfügbar)
         if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {
             $context->registerEventListener(
