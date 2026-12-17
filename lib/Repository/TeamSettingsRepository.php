@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdPlaner\Repository;
+namespace OCA\FlzPlaner\Repository;
 
 use DateTimeImmutable;
+use OCP\DB\Exception;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -17,7 +18,7 @@ class TeamSettingsRepository {
     public function findByCode(string $teamCode): ?array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('*')
-            ->from('adp_team_settings')
+            ->from('flz_planer_team_settings')
             ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)));
 
         $row = $qb->executeQuery()->fetchAssociative();
@@ -35,7 +36,7 @@ class TeamSettingsRepository {
 
         if ($existing === null) {
             $qb = $this->db->getQueryBuilder();
-            $qb->insert('adp_team_settings')
+            $qb->insert('flz_planer_team_settings')
                 ->values([
                     'team_code' => $qb->createNamedParameter($teamCode),
                     'display_name' => $qb->createNamedParameter($displayName),
@@ -43,15 +44,34 @@ class TeamSettingsRepository {
                     'created_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
                     'updated_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
                 ]);
-            $qb->executeStatement();
-            return;
+            try {
+                $qb->executeStatement();
+                return;
+            } catch (Exception $exception) {
+                if ($exception->getReason() !== Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+                    throw $exception;
+                }
+            }
         }
 
         $qb = $this->db->getQueryBuilder();
-        $qb->update('adp_team_settings')
+        $qb->update('flz_planer_team_settings')
             ->set('display_name', $qb->createNamedParameter($displayName))
             ->set('settings_json', $qb->createNamedParameter($json))
             ->set('updated_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
+            ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)));
+        $qb->executeStatement();
+    }
+
+    public function saveBureauKey(string $teamCode, string $bureauKey): void {
+        $existing = $this->findByCode($teamCode);
+        if ($existing === null) {
+            throw new \DomainException('Das Assistenzteam besitzt noch keine Einstellungen.');
+        }
+        $qb = $this->db->getQueryBuilder();
+        $qb->update('flz_planer_team_settings')
+            ->set('bureau_key', $qb->createNamedParameter($bureauKey))
+            ->set('updated_at', $qb->createNamedParameter(new DateTimeImmutable(), IQueryBuilder::PARAM_DATETIME_IMMUTABLE))
             ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)));
         $qb->executeStatement();
     }

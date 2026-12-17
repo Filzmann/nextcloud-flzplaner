@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+
+namespace OCP\EventDispatcher {
+    class Event {}
+    interface IEventListener { public function handle(Event $event):void; }
+}
+
+namespace OCA\FlzPermissionMatrix\PublicApi\V1 {
+    interface PermissionProvider { public function descriptor(): PermissionProviderDescriptor; public function collect(): PermissionProviderResult; }
+    final class PermissionProviderDescriptor { public function __construct(...$args) {} }
+    final class PermissionCondition { private function __construct(public string $operator, public ?string $groupId=null, public array $children=[]) {} public static function group(string $id):self{return new self('group',$id);} public static function all(array $c):self{return new self('all',null,$c);} public static function any(array $c):self{return new self('any',null,$c);} public static function self():self{return new self('self');} public static function authenticated():self{return new self('authenticated');} public static function nextcloudAdmin():self{return new self('nextcloud-admin');} public static function temporaryAppAdminGrant():self{return new self('app-admin-grant');} }
+    final class PermissionRule { public function __construct(public string $type,public string $name,public string $detail,public string $permission,public string $label,public string $effect,public string $scope,public PermissionCondition $condition,public string $source,public string $confidence){} }
+    final class PermissionProviderResult { public function __construct(public array $rules,public bool $complete=true,public array $warnings=[]){} }
+    final class RegisterPermissionProvidersEvent extends \OCP\EventDispatcher\Event { public array $providers=[]; public function register(PermissionProvider $p):void{$this->providers[]=$p;} }
+}
+namespace {
+    require_once dirname(__DIR__) . '/bootstrap.php';
+
+    use OCA\FlzPlaner\Permission\PlanerPermissionProvider;
+    use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
+    use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
+    use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
+    $source=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return ['ASN-A','ASN-B'];} public function ebGroupId():string{return 'EB';} };
+    $provider=new PlanerPermissionProvider($source); $result=$provider->collect(); $by=[]; foreach($result->rules as $rule)$by[$rule->permission][]=$rule;
+    // Teambezogene Rechte werden NICHT pro Team (ASN-A, ASN-B, ...) einzeln projiziert,
+    // sondern genau einmal "für das eigene Team"; das Team folgt zur Laufzeit aus der
+    // Teammitgliedschaft des Akteurs.
+    $teamPermissions=['plan.team.read','plan.assignment.manage-own','plan.assignment.preference.manage-own','plan.workload.manage-own','plan.fixed-shift.manage-own','plan.assignment.manage-team','plan.team-settings.manage','plan.status.transition','plan.workload.read-team','plan.fixed-conflict.resolve'];
+    foreach($teamPermissions as $permission){
+        $rules=$by[$permission]??[];
+        if(count($rules)!==1)throw new RuntimeException("{$permission} muss genau einmal (nicht pro Team) gemeldet werden, ist aber ".count($rules).'x vorhanden.');
+        $rule=$rules[0];
+        if($rule->name!=='Eigenes Assistenzteam'||$rule->scope!=='team:own')throw new RuntimeException("{$permission} muss auf das eigene Team lauten (name/scope), ist aber {$rule->name}/{$rule->scope}.");
+        $condition=$rule->condition;
+        if(in_array($permission,['plan.team.read'],true)){
+            if($condition->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children)!==['ASN-A','ASN-B'])throw new RuntimeException('plan.team.read muss alle Teamgruppen alternativ verlangen.');
+        }elseif(in_array($permission,['plan.assignment.manage-own','plan.assignment.preference.manage-own','plan.workload.manage-own','plan.fixed-shift.manage-own'],true)){
+            if($condition->operator!=='all'||$condition->children[0]->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children[0]->children)!==['ASN-A','ASN-B']||$condition->children[1]->operator!=='self')throw new RuntimeException("{$permission} muss alle Teamgruppen UND Selbstbezug verlangen.");
+        }else{
+            if($condition->operator!=='all'||$condition->children[0]->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children[0]->children)!==['ASN-A','ASN-B']||$condition->children[1]->groupId!=='EB')throw new RuntimeException("{$permission} muss alle Teamgruppen UND EB verlangen.");
+        }
+    }
+    if(count($result->rules)!==12)throw new RuntimeException('Erwartet werden 10 teamübergreifende + 2 Verwaltungsregeln, nicht pro Team dupliziert.');
+    if(isset($by['plan.team.coordinate']))throw new RuntimeException('Die Sammelberechtigung plan.team.coordinate darf getrennte Fachrechte nicht überlagern.');
+    $demo=$by['plan.demo.manage'][0]??null;if($demo?->condition->operator!=='nextcloud-admin')throw new RuntimeException('Die rein synthetische Demo-Verwaltung muss ausschließlich native Administration verlangen.');
+    $grants=$by['plan.admin-grant.manage'][0]??null;if($grants?->condition->operator!=='any')throw new RuntimeException('Temporäre Adminfreigaben müssen DPO oder zuständige Team-EB abbilden.');
+    $event=new RegisterPermissionProvidersEvent();$listener=new PlanerPermissionProviderListener($provider);if(!$listener instanceof \OCP\EventDispatcher\IEventListener)throw new RuntimeException('Der PermissionProvider-Listener erfüllt den Nextcloud-EventListener-Vertrag nicht.');$listener->handle($event);if(($event->providers[0]??null)!==$provider)throw new RuntimeException('Lazy-Registrierung fehlt.');
+    echo "Planer permission provider tests passed\n";
+}

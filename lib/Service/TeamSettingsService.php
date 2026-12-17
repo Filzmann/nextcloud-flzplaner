@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdPlaner\Service;
+namespace OCA\FlzPlaner\Service;
 
-use OCA\AdPlaner\Model\TeamSettings;
-use OCA\AdPlaner\Store\TeamSettingsStore;
+use OCA\FlzPlaner\Model\TeamSettings;
+use OCA\FlzPlaner\Store\TeamSettingsStore;
 
 class TeamSettingsService {
     public function __construct(
@@ -19,5 +19,9 @@ class TeamSettingsService {
 
     public function save(string $teamCode, string $displayName, array $config): array {
         return $this->store->save($teamCode, $displayName, $config)->toArray();
+    }
+
+    public function saveBureauKey(string $teamCode, string $bureauKey): array {
+        return $this->store->saveBureauKey($teamCode, $bureauKey)->toArray();
     }
 }

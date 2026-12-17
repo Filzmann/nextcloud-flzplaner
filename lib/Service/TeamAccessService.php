@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\AdPlaner\Service;
+namespace OCA\FlzPlaner\Service;
 
-use OCA\AdPlaner\Model\Assistant;
-use OCA\AdPlaner\Model\Team;
-use OCA\LocalBase\Organization\AdOrganizationDefinition;
-use OCA\LocalBase\Organization\AdOrganizationSettingsService;
+use OCA\FlzPlaner\Model\Assistant;
+use OCA\FlzPlaner\Model\Team;
+use OCA\FlzPlaner\Model\PlanerOrganizationDefinition;
+
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -21,7 +21,8 @@ class TeamAccessService {
         private IGroupManager $groupManager,
         private IUserSession $userSession,
         private TeamSettingsService $settingsService,
-        private ?AdOrganizationSettingsService $organization = null,
+        private ?PlanerOrganizationGateway $organization = null,
+        private ?PlanerPermissionPolicy $permissionPolicy = null,
     ) {
     }
 
@@ -62,7 +63,7 @@ class TeamAccessService {
         )));
     }
 
-    public function teamForCode(string $teamCode): ?Team {
+    private function teamForCode(string $teamCode): ?Team {
         $teamCode = $this->normalizeTeamCode($teamCode);
         $groupName = $this->teamGroupName($teamCode);
         $group = $this->groupManager->get($groupName);
@@ -72,20 +73,28 @@ class TeamAccessService {
 
         $settings = $this->settingsService->settingsForTeam($teamCode);
         $assistants = $this->assistantsForGroup($group);
+        $actorGroups = $this->currentUserGroupIds();
+        $ebGroup = (string)$this->definition()->roleGroupId('eb');
 
         return new Team(
             $teamCode,
             $groupName,
             $settings->displayName,
             $assistants,
-            $this->currentUserIsEbForTeam($teamCode),
-            $settings->config
+            in_array($ebGroup, $actorGroups, true),
+            $settings->config,
+            $this->policy()->forTeam($actorGroups, $groupName, $ebGroup),
         );
     }
 
     public function assertTeamAccess(string $teamCode): Team {
+        $teamCode = $this->normalizeTeamCode($teamCode);
+        if (!$this->currentUserInGroup($this->teamGroupName($teamCode))) {
+            throw new \DomainException('Kein Zugriff auf dieses Assistenzteam.');
+        }
+
         $team = $this->teamForCode($teamCode);
-        if ($team === null || !$this->currentUserInGroup($team->groupName)) {
+        if ($team === null) {
             throw new \DomainException('Kein Zugriff auf dieses Assistenzteam.');
         }
 
@@ -93,11 +102,14 @@ class TeamAccessService {
     }
 
     public function assertCanCoordinate(string $teamCode): Team {
-        $team = $this->assertTeamAccess($teamCode);
-        if (!$team->isEb) {
-            throw new \DomainException('Nur die Einsatzbegleitung darf diese Aktion ausführen.');
-        }
+        return $this->assertPermission($teamCode, PlanerPermissionPolicy::ASSIGNMENT_MANAGE_TEAM);
+    }
 
+    public function assertPermission(string $teamCode, string $permission): Team {
+        $team = $this->assertTeamAccess($teamCode);
+        if (!$team->hasPermission($permission)) {
+            throw new \DomainException('Keine Berechtigung für diese Aktion im Assistenzteam.');
+        }
         return $team;
     }
 
@@ -133,6 +145,10 @@ class TeamAccessService {
     private function assistantsForGroup($group): array {
         $assistants = [];
         foreach ($group->getUsers() as $user) {
+            if (!$user->isEnabled()) {
+                continue;
+            }
+
             $isEb = $this->userHasEbGroup($user);
             $assistants[] = Assistant::fromUser($user, $isEb);
         }
@@ -149,6 +165,13 @@ class TeamAccessService {
         }
 
         return in_array($groupName, $this->groupManager->getUserGroupIds($user), true);
+    }
+
+    /** @return list<string> */
+    private function currentUserGroupIds(): array {
+        $user = $this->userSession->getUser();
+        if ($user === null) return [];
+        return array_values(array_unique(array_map('strval', $this->groupManager->getUserGroupIds($user))));
     }
 
     private function currentUserHasEbGroup(): bool {
@@ -184,7 +207,11 @@ class TeamAccessService {
         ];
     }
 
-    private function definition(): AdOrganizationDefinition {
-        return $this->organization?->definition() ?? AdOrganizationDefinition::defaults();
+    private function definition(): PlanerOrganizationDefinition {
+        return $this->organization?->definitionOrDefaults() ?? PlanerOrganizationDefinition::defaults();
+    }
+
+    private function policy(): PlanerPermissionPolicy {
+        return $this->permissionPolicy ??= new PlanerPermissionPolicy();
     }
 }

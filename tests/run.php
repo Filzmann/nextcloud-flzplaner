@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../localbase/tests/Support/PhpTestRunner.php';
+require_once __DIR__ . '/bootstrap.php';
 
 use OCA\LocalBase\Tests\Support\PhpTestRunner;
 
@@ -11,5 +11,5 @@ PhpTestRunner::run(
     lintDirectories: ['appinfo', 'lib', 'templates', 'tests'],
     testDirectories: ['tests'],
     testSuffixes: ['Test.php'],
-    successMessage: 'AdPlaner PHP tests passed',
+    successMessage: 'FlzPlaner PHP tests passed',
 );
