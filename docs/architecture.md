@@ -43,6 +43,24 @@ Kategorie-A-Pakets. Sie bleiben bis zu ihren jeweils getrennten
 Kategorie-B-Migrationsschritten unverändert; aus dem Browserbundle entsteht
 keine zweite Organisations-, Rechte- oder Planungsquelle.
 
+## Suite-Navigation (serverseitig, flz_shared 0.5.0)
+
+Die Standalone-/Suite-Navigation liegt im zentralen PHP-Modul
+`SuiteNavigation` des app-lokal gebündelten `flz_shared`-PHP-Runtime 0.5.0
+(`OCA\FlzPlaner\Vendor\Filzmann\Shared\SuiteNavigation\StandaloneNavigationListener`
+und `SuiteMenuReader`). `lib/Listener/StandaloneNavigationListener.php` ist
+darauf eine dünne Subklasse; app-lokal bleiben nur App-ID (`flzplaner`),
+Suite (`flz`) und der eigene Navigationseintrag (id `flzplaner`, order 81,
+Name „Assistenzplanung“, Route `flzplaner.page.index`, Icon `app.svg`).
+Die orgsuite-SuiteMenuCapability wird ausschließlich über die öffentliche
+`OCP\Capabilities\ICapabilitiesManager`-API gelesen (korrekte
+NC-Schnittstelle `OCP\INavigationManager`, `TYPE_APPS === 'link'`).
+Consumer-Regel (verbindlicher SuiteMenu-Vertrag 2026-12-01): eigener
+Hauptnavigationseintrag, wenn orgsuite nicht aktiv ist ODER `menu_enabled === false`
+ODER `menu_apps` der Suite `flz` existiert und `flzplaner` darin fehlt;
+fehlende/fehlerhafte Capability bedeutet bei aktiver OrgSuite kein eigener
+Eintrag. Navigation erteilt keine Rechte.
+
 ## Fach- und Datenmodell
 
 - Assistenzteams, EB-Rolle und Organisationsschlüssel stammen aus der

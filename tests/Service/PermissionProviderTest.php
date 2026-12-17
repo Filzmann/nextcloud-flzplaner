@@ -23,18 +23,26 @@ namespace {
     use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
     $source=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return ['ASN-A','ASN-B'];} public function ebGroupId():string{return 'EB';} };
     $provider=new PlanerPermissionProvider($source); $result=$provider->collect(); $by=[]; foreach($result->rules as $rule)$by[$rule->permission][]=$rule;
-    if(count($by['plan.team.read']??[])!==2)throw new RuntimeException('Jedes vorhandene Team braucht eine Leseregel.');
-    foreach (['plan.assignment.manage-team','plan.team-settings.manage','plan.status.transition','plan.workload.read-team','plan.fixed-conflict.resolve'] as $permission) {
-        $rule=$by[$permission][0]??null;
-        if($rule?->condition->operator!=='all'||array_map(fn($c)=>$c->groupId,$rule->condition->children)!==['ASN-A','EB'])throw new RuntimeException("{$permission} muss als getrennte Berechtigung Team UND EB verlangen.");
+    // Teambezogene Rechte werden NICHT pro Team (ASN-A, ASN-B, ...) einzeln projiziert,
+    // sondern genau einmal "für das eigene Team"; das Team folgt zur Laufzeit aus der
+    // Teammitgliedschaft des Akteurs.
+    $teamPermissions=['plan.team.read','plan.assignment.manage-own','plan.assignment.preference.manage-own','plan.workload.manage-own','plan.fixed-shift.manage-own','plan.assignment.manage-team','plan.team-settings.manage','plan.status.transition','plan.workload.read-team','plan.fixed-conflict.resolve'];
+    foreach($teamPermissions as $permission){
+        $rules=$by[$permission]??[];
+        if(count($rules)!==1)throw new RuntimeException("{$permission} muss genau einmal (nicht pro Team) gemeldet werden, ist aber ".count($rules).'x vorhanden.');
+        $rule=$rules[0];
+        if($rule->name!=='Eigenes Assistenzteam'||$rule->scope!=='team:own')throw new RuntimeException("{$permission} muss auf das eigene Team lauten (name/scope), ist aber {$rule->name}/{$rule->scope}.");
+        $condition=$rule->condition;
+        if(in_array($permission,['plan.team.read'],true)){
+            if($condition->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children)!==['ASN-A','ASN-B'])throw new RuntimeException('plan.team.read muss alle Teamgruppen alternativ verlangen.');
+        }elseif(in_array($permission,['plan.assignment.manage-own','plan.assignment.preference.manage-own','plan.workload.manage-own','plan.fixed-shift.manage-own'],true)){
+            if($condition->operator!=='all'||$condition->children[0]->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children[0]->children)!==['ASN-A','ASN-B']||$condition->children[1]->operator!=='self')throw new RuntimeException("{$permission} muss alle Teamgruppen UND Selbstbezug verlangen.");
+        }else{
+            if($condition->operator!=='all'||$condition->children[0]->operator!=='any'||array_map(fn($c)=>$c->groupId,$condition->children[0]->children)!==['ASN-A','ASN-B']||$condition->children[1]->groupId!=='EB')throw new RuntimeException("{$permission} muss alle Teamgruppen UND EB verlangen.");
+        }
     }
+    if(count($result->rules)!==12)throw new RuntimeException('Erwartet werden 10 teamübergreifende + 2 Verwaltungsregeln, nicht pro Team dupliziert.');
     if(isset($by['plan.team.coordinate']))throw new RuntimeException('Die Sammelberechtigung plan.team.coordinate darf getrennte Fachrechte nicht überlagern.');
-    if(($by['plan.assignment.manage-own'][0]->condition->operator??null)!=='all')throw new RuntimeException('Eigene Zuweisungen müssen zusätzlich an das Team gebunden bleiben.');
-    if(count($by['plan.assignment.preference.manage-own']??[])!==2)throw new RuntimeException('Eigene Schichtreaktionen und -anmerkungen brauchen je Team eine eigene Regel.');
-    if(count($by['plan.fixed-shift.manage-own']??[])!==2)throw new RuntimeException('Eigene regelmäßige Schichten brauchen je Team eine eigene Regel.');
-    if(count($by['plan.fixed-conflict.resolve']??[])!==2)throw new RuntimeException('Die EB-Konfliktlösung braucht je Team eine eigene Regel.');
-    if(count($by['plan.workload.manage-own']??[])!==2)throw new RuntimeException('Persönliche Schichtgrenzen brauchen je Team eine eigene Regel.');
-    if(count($by['plan.workload.read-team']??[])!==2)throw new RuntimeException('Die EB-Auslastungsübersicht braucht je Team eine explizite Leseregel.');
     $demo=$by['plan.demo.manage'][0]??null;if($demo?->condition->operator!=='nextcloud-admin')throw new RuntimeException('Die rein synthetische Demo-Verwaltung muss ausschließlich native Administration verlangen.');
     $grants=$by['plan.admin-grant.manage'][0]??null;if($grants?->condition->operator!=='any')throw new RuntimeException('Temporäre Adminfreigaben müssen DPO oder zuständige Team-EB abbilden.');
     $event=new RegisterPermissionProvidersEvent();$listener=new PlanerPermissionProviderListener($provider);if(!$listener instanceof \OCP\EventDispatcher\IEventListener)throw new RuntimeException('Der PermissionProvider-Listener erfüllt den Nextcloud-EventListener-Vertrag nicht.');$listener->handle($event);if(($event->providers[0]??null)!==$provider)throw new RuntimeException('Lazy-Registrierung fehlt.');

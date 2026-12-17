@@ -25,6 +25,13 @@ app-lokal isoliertes `flz_shared`-0.1.0-Artefakt unter
 private LocalBase-Browserassets noch ein benachbartes Quellrepository geladen;
 die getrennten Kategorie-B-Verträge von `flz_organization` bleiben hiervon unberührt.
 
+Serverseitig konsumiert FlzPlaner das zentrale PHP-Modul `SuiteNavigation`
+(`SuiteMenuReader` + `StandaloneNavigationListener`) aus dem app-lokal
+g Bündelten `flz_shared`-PHP-Runtime 0.5.0: Ohne aktive OrgSuite erscheint der
+eigene Navigationseintrag „Assistenzplanung" (order 81); bei aktiver OrgSuite
+richtet sich der Eintrag nach der öffentlichen orgsuite-SuiteMenuCapability
+inkl. menu_apps-Fallback (SuiteMenu-Vertrag 2026-12-01).
+
 FlzPlaner funktioniert einzeln; optionale Abwesenheits- oder Kalenderhinweise entfallen ohne die jeweilige Fachapp, ohne den Monatsplan zu blockieren.
 
 Assistenzteams werden aus den zentral konfigurierten Nextcloud-Gruppen abgeleitet. Teambezogene Schichtkonfigurationen werden durch berechtigte Einsatzbegleitungen gepflegt.

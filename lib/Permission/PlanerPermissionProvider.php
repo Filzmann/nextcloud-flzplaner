@@ -14,21 +14,35 @@ final class PlanerPermissionProvider implements PermissionProvider {
     public function descriptor():PermissionProviderDescriptor{return new PermissionProviderDescriptor('flzplaner',$this->t('Filzmann Assistenzplanung'),'1.0',['permissions']);}
     public function collect():PermissionProviderResult{
         $rules=[];$eb=$this->source->ebGroupId();
-        foreach($this->source->teamGroupIds() as $team){
-            $rules[]=$this->rule($this->t('Monatsplan'),$team,$this->t('Teamplan lesen'),'plan.team.read',$this->t('Lesen'),'team:'.$team,PermissionCondition::group($team));
-            $rules[]=$this->rule($this->t('Schichtzuweisung'),$team,$this->t('Eigene Wünsche im Team'),'plan.assignment.manage-own',$this->t('Eigene Zuweisung'),'team:'.$team,PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::self()]));
-            $rules[]=$this->rule($this->t('Schichtpräferenz'),$team,$this->t('Eigene Reaktion und Anmerkung'),'plan.assignment.preference.manage-own',$this->t('Eigene Präferenz'),'team:'.$team,PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::self()]));
-            $rules[]=$this->rule($this->t('Schichtgrenzen'),$team,$this->t('Eigene Wochen- und Monatsgrenzen'),'plan.workload.manage-own',$this->t('Eigene Grenzen'),'team:'.$team,PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::self()]));
-            $rules[]=$this->rule($this->t('Feste Schichten'),$team,$this->t('Eigene regelmäßige Schichten und Konflikteskalation'),'plan.fixed-shift.manage-own',$this->t('Eigene feste Schichten'),'team:'.$team,PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::self()]));
-            $condition=PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::group($eb)]);
-            $rules[]=$this->rule($this->t('Schichtzuweisung'),$team,$this->t('Fremde Zuweisungen im eigenen Assistenzteam bearbeiten'),'plan.assignment.manage-team',$this->t('Fremdzuweisungen bearbeiten'),'team:'.$team,$condition);
-            $rules[]=$this->rule($this->t('Teamkonfiguration'),$team,$this->t('Schichten und Teameinstellungen des eigenen Assistenzteams bearbeiten'),'plan.team-settings.manage',$this->t('Team konfigurieren'),'team:'.$team,$condition);
-            $rules[]=$this->rule($this->t('Monatsplan'),$team,$this->t('Status planned/approved ändern'),'plan.status.transition',$this->t('Status ändern'),'team:'.$team,$condition);
-            $rules[]=$this->rule($this->t('Auslastungsübersicht'),$team,$this->t('Grenzen und Zählstände des Teams lesen'),'plan.workload.read-team',$this->t('Teamübersicht'),'team:'.$team,$condition);
-            $rules[]=$this->rule($this->t('Festschichtkonflikt'),$team,$this->t('Eskalierte Konflikte lesen und auflösen'),'plan.fixed-conflict.resolve',$this->t('Konflikte lösen'),'team:'.$team,$condition);
+        // Teambezogene Rechte werden nicht pro Team (ASN-A, ASN-B, ...) einzeln projiziert,
+        // sondern genau einmal "für das eigene Assistenzteam"; das konkrete Team folgt zur
+        // Laufzeit aus der Teammitgliedschaft des Akteurs (TeamAccessService).
+        $teams=$this->source->teamGroupIds();
+        $teamCondition=$teams===[]?null:PermissionCondition::any(array_map(static fn(string $team):PermissionCondition=>PermissionCondition::group($team),$teams));
+        if($teamCondition!==null){
+            $own=$this->t('Eigenes Assistenzteam');
+            $rules[]=$this->rule($this->t('Monatsplan'),$own,$this->t('Teamplan des eigenen Assistenzteams lesen'),'plan.team.read',$this->t('Lesen'),'team:own',$teamCondition);
+            foreach([
+                ['Schichtzuweisung',$this->t('Eigene Wünsche im eigenen Team'),'plan.assignment.manage-own',$this->t('Eigene Zuweisung')],
+                ['Schichtpräferenz',$this->t('Eigene Reaktion und Anmerkung im eigenen Team'),'plan.assignment.preference.manage-own',$this->t('Eigene Präferenz')],
+                ['Schichtgrenzen',$this->t('Eigene Wochen- und Monatsgrenzen'),'plan.workload.manage-own',$this->t('Eigene Grenzen')],
+                ['Feste Schichten',$this->t('Eigene regelmäßige Schichten und Konflikteskalation im eigenen Team'),'plan.fixed-shift.manage-own',$this->t('Eigene feste Schichten')],
+            ] as [$type,$detail,$key,$label]){
+                $rules[]=$this->rule($type,$own,$detail,$key,$label,'team:own',PermissionCondition::all([$teamCondition,PermissionCondition::self()]));
+            }
+            $teamEb=PermissionCondition::all([$teamCondition,PermissionCondition::group($eb)]);
+            foreach([
+                ['Schichtzuweisung',$this->t('Fremde Zuweisungen im eigenen Assistenzteam bearbeiten'),'plan.assignment.manage-team',$this->t('Fremdzuweisungen bearbeiten')],
+                ['Teamkonfiguration',$this->t('Schichten und Teameinstellungen des eigenen Assistenzteams bearbeiten'),'plan.team-settings.manage',$this->t('Team konfigurieren')],
+                ['Monatsplan',$this->t('Status planned/approved des eigenen Teams ändern'),'plan.status.transition',$this->t('Status ändern')],
+                ['Auslastungsübersicht',$this->t('Grenzen und Zählstände des eigenen Teams lesen'),'plan.workload.read-team',$this->t('Teamübersicht')],
+                ['Festschichtkonflikt',$this->t('Eskalierte Konflikte des eigenen Teams lesen und auflösen'),'plan.fixed-conflict.resolve',$this->t('Konflikte lösen')],
+            ] as [$type,$detail,$key,$label]){
+                $rules[]=$this->rule($type,$own,$detail,$key,$label,'team:own',$teamEb);
+            }
         }
         $grantConditions=[PermissionCondition::group('Datenschutzbeauftragte')];
-        foreach($this->source->teamGroupIds() as $team)$grantConditions[]=PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::group($eb)]);
+        foreach($teams as $team)$grantConditions[]=PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::group($eb)]);
         $rules[]=$this->rule($this->t('Administration'),$this->t('Demo-Pack'),$this->t('Native Nextcloud-Administration; ausschließlich synthetische Demodaten'),'plan.demo.manage',$this->t('Demo verwalten'),'app',PermissionCondition::nextcloudAdmin());
         $rules[]=$this->rule($this->t('Administration'),$this->t('Temporärer fachlicher Admin-Vollzugriff'),$this->t('Datenschutzbeauftragte oder zuständige Einsatzbegleitung'),'plan.admin-grant.manage',$this->t('Adminfreigaben verwalten'),'app',PermissionCondition::any($grantConditions));
         return new PermissionProviderResult($rules);

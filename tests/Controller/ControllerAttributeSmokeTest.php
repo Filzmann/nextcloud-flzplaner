@@ -66,6 +66,7 @@ namespace {
     $readActions = [
         'state',
         'monthPlan',
+        'export',
     ];
     foreach ($readActions as $action) {
         $method = new \ReflectionMethod(ApiController::class, $action);

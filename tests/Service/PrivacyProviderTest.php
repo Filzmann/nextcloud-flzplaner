@@ -42,7 +42,7 @@ namespace {
     require_once dirname(__DIR__) . '/bootstrap.php';
 
     use OCA\FlzPlaner\Privacy\PlanerPersonalDataProvider;
-    use OCA\FlzPlaner\Repository\TemporaryAdminAccessRepositoryInterface;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
     use OCA\FlzPlaner\Privacy\PlanerPrivacyProviderListener;
     use OCA\FlzPlaner\Repository\ShiftPlanRepository;
     use OCA\FlzDataProtection\PublicApi\V1\DataSubjectRef;

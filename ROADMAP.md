@@ -7,6 +7,7 @@ erledigte Änderungen in `CHANGELOG.md` und geltende Architektur in
 
 ## Aktueller Fokus
 
+- Staging-Pass 2026-12-08 (DDEV, NC 35.0.3.2): http-smoke, access-matrix, integration, privacy alle OK. `access-http-smoke.sh` 403 bei Basic-Auth (erwartet Session-Cookie-Login) — Skript-Limitation, access-matrix-smoke grün. Verbleibend: mobile Browser-Abnahme.
 - Den umgesetzten temporären Admin-Vollzugriff einschließlich DPO-/zuständiger
   EB-Steuerung, Rollenmatrix, CSRF und Tastaturbedienung in DDEV und auf
   Staging abnehmen.
@@ -47,3 +48,10 @@ Wochentagsnamen auf Nextcloud-l10n umgestellt. ISO-Daten, Monatsnummern,
 Schichtzeiten, Statuswerte, Teamcodes und API-Schlüssel bleiben
 sprachneutral; Deutsch, eine weitere Locale, Fallback, Plural, Platzhalter
 und Escaping werden app-lokal getestet.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/flzplaner.md, review-2026-12-06.md)
+
+### MKT-PLAN-01 – Store-RC weiterentwickeln, Positionierung ausschließlich als Suite-Teil
+
+Den Store-RC weiterentwickeln und flzplaner ausschließlich als Suite-Teil positionieren — Mehrwert durch Konflikt-Events mit flzcalendar und Urlaubs-Hinweise von flzurlaub —, nicht als Einzelprodukt gegen Aplano/M365 Shifts. Begründung: Gegen WFM-SaaS ist nur der Suite-Kontext mit Konflikt-Events und DSGVO-Argument konkurrenzfähig (Parent `docs/market-analysis/roadmap-empfehlungen.md` §1 P1 und §4, `docs/market-analysis/produkte/flzplaner.md`).
+Status: offen.

@@ -25,8 +25,8 @@ namespace OCP\AppFramework\Utility {
     interface ITimeFactory { public function now(): \DateTimeImmutable; }
 }
 
-namespace OCP\Capabilities {
-    interface ICapabilitiesManager { public function getCapabilities(): array; }
+namespace OC {
+    class CapabilitiesManager { public function getCapabilities(bool $public = false, bool $initialState = false): array { return []; } }
 }
 
 namespace OCP {
@@ -100,16 +100,15 @@ namespace {
     require_once dirname(__DIR__) . '/bootstrap.php';
 
     use OCA\FlzPlaner\Controller\PageController;
-    use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
-    use OCA\FlzPlaner\Repository\TemporaryAdminAccessRepositoryInterface;
-    use OCA\FlzPlaner\Service\PlanerPermissionPolicy;
-    use OCA\FlzPlaner\Service\TemporaryAdminAccessService;
-    use OCP\Capabilities\ICapabilitiesManager;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\GroupTemporaryAdminAccessManagerPolicy;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+    use OC\CapabilitiesManager;
     use OCP\Server;
 
-    class OverlayGateCapabilitiesManager implements ICapabilitiesManager {
+    class OverlayGateCapabilitiesManager extends CapabilitiesManager {
         public function __construct(private array $capabilities) {}
-        public function getCapabilities(): array { return $this->capabilities; }
+        public function getCapabilities(bool $public = false, bool $initialState = false): array { return $this->capabilities; }
     }
 
     function buildController(): PageController {
@@ -140,12 +139,8 @@ namespace {
             public function info(string|\Stringable $message, array $context = []): void {}
             public function error(string|\Stringable $message, array $context = []): void {}
         };
-        $permissionSource = new class implements PlanerPermissionSourceInterface {
-            public function teamGroupIds(): array { return ['ASN-TeamA']; }
-            public function ebGroupId(): string { return 'EB'; }
-        };
         // native-admin ohne Freigabe -> currentAdminNeedsGrant() === true
-        $service = new TemporaryAdminAccessService($session, $groups, $repository, $clock, $logger, $permissionSource, new PlanerPermissionPolicy());
+        $service = new TemporaryAdminAccessService($session, $groups, $repository, $clock, $logger, new GroupTemporaryAdminAccessManagerPolicy($groups, 'Datenschutzbeauftragte'));
         return new PageController($request, $service);
     }
 
