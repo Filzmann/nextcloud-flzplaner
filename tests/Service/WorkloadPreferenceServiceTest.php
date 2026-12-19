@@ -71,4 +71,25 @@ assertSameValue([], $roleOnlyOverview, 'Die EB-Rolle ohne Auslastungsberechtigun
 $ownOverview = $service->overview($selfTeam, '2026-09', 'self');
 assertSameValue(['self'], array_column($ownOverview, 'uid'), 'Assistenzkräfte dürfen nur die eigene Auslastung erhalten.');
 
+// Urlaubstage regeln Monats-Minimum/-Maximum proportional herunter (September 2026: 30 Kalendertage).
+$unavailable = [];
+for ($day = 6; $day <= 20; $day++) {
+    $unavailable[sprintf('2026-09-%02d|early', $day)] = ['self' => true];
+}
+$vacationOverview = $service->overview($ebTeam, '2026-09', 'eb', $unavailable);
+assertSameValue(5, $vacationOverview[0]['monthlyMax'] ?? null, '15 von 30 Urlaubstagen müssen das Monatsmaximum 10 auf 5 halbieren.');
+assertSameValue(4, $vacationOverview[0]['monthlyMin'] ?? null, '15 von 30 Urlaubstagen müssen das Monatsminimum 8 auf 4 skalieren.');
+assertSameValue('under', $vacationOverview[0]['monthStatus'] ?? null, 'Der Status muss gegen die skalierten Grenzen gerechnet werden.');
+
+$fullVacation = [];
+for ($day = 1; $day <= 30; $day++) {
+    $fullVacation[sprintf('2026-09-%02d|early', $day)] = ['self' => true];
+}
+$fullVacationOverview = $service->overview($ebTeam, '2026-09', 'eb', $fullVacation);
+assertSameValue(0, $fullVacationOverview[0]['monthlyMax'] ?? null, 'Ein kompletter Urlaubsmonat muss das Monatsmaximum auf 0 regeln.');
+assertSameValue('normal', $fullVacationOverview[0]['monthStatus'] ?? null, '0/0 gilt weiterhin als keine Monatsgrenze.');
+
+$noVacationOverview = $service->overview($ebTeam, '2026-09', 'eb', []);
+assertSameValue(10, $noVacationOverview[0]['monthlyMax'] ?? null, 'Ohne Urlaubstage darf nicht skaliert werden.');
+
 echo "FlzPlaner workload preference service tests passed\n";

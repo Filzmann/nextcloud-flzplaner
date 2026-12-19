@@ -39,7 +39,13 @@ final class FixedShiftService {
         return $normalized;
     }
 
-    /** @param list<ShiftSlot> $slots */
+    /**
+     * Materialisiert regelmäßige Festschichten als sichtbare Einzelschichten im Plan.
+     * An Urlaubstagen (unavailable) wird keine Festschicht vergeben.
+     *
+     * @param list<ShiftSlot> $slots
+     * @param array<string, array<string, true>> $unavailable Schlüssel: workDate|segmentKey, dann uid
+     */
     public function materializeMonth(Team $team, array $slots, array $unavailable = []): void {
         $rules = [];
         $assignable = $team->assignableAssistantUidMap();

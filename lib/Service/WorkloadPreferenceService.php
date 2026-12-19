@@ -46,7 +46,11 @@ final class WorkloadPreferenceService {
         return $limits;
     }
 
-    public function overview(Team $team, string $month, string $currentUid): array {
+    /**
+     * @param array<string, array<string, true>> $unavailable Urlaubs-/Abwesenheitstage (workDate|segmentKey => uid),
+     *                                                          an denen Festschichten weder vergeben noch gezählt werden
+     */
+    public function overview(Team $team, string $month, string $currentUid, array $unavailable = []): array {
         $first = DateTimeImmutable::createFromFormat('!Y-m-d', $month . '-01');
         if ($first === false || $first->format('Y-m') !== $month) {
             throw new \InvalidArgumentException('Ungültiger Planungsmonat.');
@@ -73,8 +77,11 @@ final class WorkloadPreferenceService {
                 $monthCounts[$uid] = ($monthCounts[$uid] ?? 0) + 1;
             }
         }
+        $assignable = $team->assignableAssistantUidMap();
         $rulesByDay = [];
         foreach ($this->store->regularShiftRulesForTeam($team->code) as $rule) {
+            $uid = (string)($rule['userUid'] ?? '');
+            if (!isset($assignable[$uid])) continue;
             $rulesByDay[(int)($rule['weekday'] ?? 0)][] = $rule;
         }
         for ($date = $rangeStart; $date <= $rangeEnd; $date = $date->modify('+1 day')) {
@@ -83,6 +90,7 @@ final class WorkloadPreferenceService {
                 $segmentKey = (string)($rule['segmentKey'] ?? '');
                 $key = $uid.'|'.$date->format('Y-m-d').'|'.$segmentKey;
                 if ($uid === '' || $segmentKey === '' || isset($occurrences[$key])) continue;
+                if (isset($unavailable[$date->format('Y-m-d').'|'.$segmentKey][$uid])) continue;
                 $occurrences[$key] = true;
                 $weekKey = $date->format('o-W');
                 $weekCounts[$uid][$weekKey] = ($weekCounts[$uid][$weekKey] ?? 0) + 1;
@@ -93,12 +101,29 @@ final class WorkloadPreferenceService {
         for ($day = $first; $day <= $last; $day = $day->modify('+1 day')) {
             $weekKeys[$day->format('o-W')] = $this->t('KW ') . $day->format('W');
         }
+        // Urlaubstage je Person im Monat: Datum zählt einmal, egal in wie vielen Schichten es blockiert.
+        $vacationDays = [];
+        $monthStart = $first->format('Y-m-d');
+        $monthEnd = $last->format('Y-m-d');
+        foreach ($unavailable as $slotKey => $uids) {
+            $date = explode('|', (string)$slotKey, 2)[0];
+            if ($date < $monthStart || $date > $monthEnd) continue;
+            foreach ($uids as $uid => $_) {
+                $vacationDays[$uid][$date] = true;
+            }
+        }
+        $daysInMonth = (int)$first->format('t');
         $overview = [];
         foreach ($team->assistants() as $assistant) {
             if (!$assistant->canReceiveShifts || (!$team->hasPermission(PlanerPermissionPolicy::WORKLOAD_READ_TEAM) && $assistant->uid !== $currentUid)) {
                 continue;
             }
             $limits = $limitsByUid[$assistant->uid] ?? $this->emptyLimits();
+            $scale = $daysInMonth > 0
+                ? max(0, $daysInMonth - count($vacationDays[$assistant->uid] ?? [])) / $daysInMonth
+                : 1.0;
+            $limits['monthlyMin'] = $this->scaleMonthlyLimit($limits['monthlyMin'], $scale);
+            $limits['monthlyMax'] = $this->scaleMonthlyLimit($limits['monthlyMax'], $scale);
             $weeks = [];
             foreach ($weekKeys as $key => $label) {
                 $count = $weekCounts[$assistant->uid][$key] ?? 0;
@@ -125,6 +150,14 @@ final class WorkloadPreferenceService {
         }
 
         return $overview;
+    }
+
+    /** Proportionale Herunterregelung einer Monatsgrenze nach Urlaubstagen (kalmiert auf volle Schichten). */
+    private function scaleMonthlyLimit(?int $limit, float $scale): ?int {
+        if ($limit === null) {
+            return null;
+        }
+        return (int)round($limit * $scale);
     }
 
     private function normalizeLimit(mixed $value, string $label): ?int {

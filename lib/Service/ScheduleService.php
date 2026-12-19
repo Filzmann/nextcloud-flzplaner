@@ -66,7 +66,7 @@ class ScheduleService {
         $assistantLabels = $team->assistantLabelMap();
         $notes = $this->store->dayNotesForMonth($team->code, $month);
         $hints = $planningContext['hints'];
-        $workload = $this->workloadPreferences->overview($team, $month, $currentUid);
+        $workload = $this->workloadPreferences->overview($team, $month, $currentUid, $planningContext['unavailable']);
         $workloadByUid = array_column($workload, null, 'uid');
         $slotsByDate = [];
 
