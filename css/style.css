@@ -526,7 +526,9 @@
     padding: 3px 8px;
 }
 
-.flz-planer-icon-button {
+/* Basis (display/align/justify/padding:0/cursor, focus-visible outline, danger-Farbe)
+   kommt aus flz-icon-btn (flz_shared browser 0.7.0); hier nur app-spezifische Overrides. */
+.flz-icon-btn.flz-planer-icon-button {
     width: 32px;
     min-width: 32px;
     padding: 3px;

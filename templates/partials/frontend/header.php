@@ -15,9 +15,9 @@
             <label>
                 Monat
                 <span class="flz-planer-month-control">
-                    <button type="button" id="month-prev" class="flz-planer-icon-button" aria-label="Vorheriger Monat">‹</button>
+                    <button type="button" id="month-prev" class="flz-icon-btn flz-planer-icon-button icon icon-arrow-previous" aria-label="Vorheriger Monat"></button>
                     <input id="month-input" type="month" min="2000-01" max="2100-12" required>
-                    <button type="button" id="month-next" class="flz-planer-icon-button" aria-label="Nächster Monat">›</button>
+                    <button type="button" id="month-next" class="flz-icon-btn flz-planer-icon-button icon icon-arrow-next" aria-label="Nächster Monat"></button>
                 </span>
             </label>
         </div>

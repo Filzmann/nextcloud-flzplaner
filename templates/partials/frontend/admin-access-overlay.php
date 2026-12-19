@@ -3,7 +3,7 @@
 // Texte und Klassen bleiben app-spezifisch und werden hier als Config uebergeben.
 echo \OCA\FlzPlaner\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
     'id_prefix' => 'flz-planer',
-    'close_button_class' => 'flz-planer-icon-button',
+    'close_button_class' => 'flz-icon-btn flz-planer-icon-button',
     'section_class' => 'flz-planer-admin-access',
     'table_wrap_class' => 'flz-planer-table-wrap flz-table-wrap',
     'table_class' => 'flz-planer-table flz-table',
