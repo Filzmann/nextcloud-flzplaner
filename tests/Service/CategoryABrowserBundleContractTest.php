@@ -8,7 +8,7 @@ $root = dirname(__DIR__, 2);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'app-shell.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -44,7 +44,7 @@ if (is_file($licensePath)) {
 
 $indexTemplate = flzplaner_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
-foreach (['api-client', 'model', 'overlay', 'repository', 'ui'] as $asset) {
+foreach (['api-client', 'app-shell', 'model', 'overlay', 'repository', 'ui'] as $asset) {
     if (!str_contains($indexTemplate, "addScript('flzplaner', 'shared/{$asset}')")) {
         $violations[] = "templates/index.php: shared/{$asset} wird nicht app-lokal geladen";
     }

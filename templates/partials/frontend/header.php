@@ -1,4 +1,4 @@
-<div id="flzplaner-app">
+<div id="flzplaner-app" class="flz-app-shell">
     <div class="orgsuite-host" data-orgsuite data-suite="flz" data-current-app="flzplaner"></div>
     <header class="flz-planer-head">
         <div class="flz-planer-title-row">

@@ -5,8 +5,9 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/bootstrap.php';
 
 $css = file_get_contents(__DIR__ . '/../../css/style.css');
+$appShell = file_get_contents(__DIR__ . '/../../js/shared/app-shell.js');
 $template = flzplaner_template_source(dirname(__DIR__, 2));
-if ($css === false || $template === false) {
+if ($css === false || $appShell === false || $template === false) {
     throw new RuntimeException('FlzPlaner-Layoutquellen konnten nicht gelesen werden.');
 }
 
@@ -60,10 +61,13 @@ foreach (['.flz-planer-capacity--under', '.flz-planer-capacity--within', '.flz-p
         throw new RuntimeException("Die kompakte Auslastungsampel fehlt: {$contract}");
     }
 }
-foreach (['.flz-planer-desktop-plan', '.flz-planer-mobile-plan', 'display: none', '@media (max-width: 700px)', '.flz-planer-mobile-day', '.flz-planer-mobile-shift', 'min-height: 44px', 'overflow-x: hidden'] as $contract) {
+foreach (['.flz-planer-desktop-plan', '.flz-planer-mobile-plan', 'display: none', '@media (max-width: 700px)', '.flz-planer-mobile-day', '.flz-planer-mobile-shift', 'min-height: 44px'] as $contract) {
     if (!str_contains($css, $contract)) {
         throw new RuntimeException("Der smartphone-taugliche Tageslistenvertrag fehlt: {$contract}");
     }
+}
+if (!str_contains($appShell, 'overflow-x:hidden')) {
+    throw new RuntimeException('Der horizontale Ueberlaufschutz des App-Shell fehlt in shared/app-shell.js.');
 }
 
 echo "FlzPlaner layout smoke test passed\n";
