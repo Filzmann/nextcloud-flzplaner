@@ -12,7 +12,7 @@ use InvalidArgumentException;
  * und die Anzahl aktiver Schicht-Slots.
  */
 final class PlannedShiftSummary {
-    public const CONTRACT_VERSION = '1.0';
+    public const CONTRACT_VERSION = Contract::VERSION;
 
     public function __construct(
         private string $teamCode,

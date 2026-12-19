@@ -10,6 +10,22 @@ missing, disabled, or incompatible provider must be handled as an empty
 result without a fatal error and without any fallback to private app
 state, foreign tables, or internal classes.
 
+## Versionshandshake (FR-02)
+
+`OCA\FlzPlaner\PublicApi\V1\Contract` is the central handshake class of this
+public V1 boundary: `Contract::APP_ID === 'flzplaner'`,
+`Contract::VERSION === '1.0'`, and `Contract::supports($requestedVersion)`
+returns `true` only for exactly `1.0`. Consumers check activation, then
+`class_exists(Contract::class)`, then `Contract::supports('1.0')` and treat
+any other outcome fail-closed (empty result / `INCOMPATIBLE` status — never
+rights, never fallback data). The public value objects
+(`PlannedShiftSummary`, `AcuteShiftTeam`) expose
+`CONTRACT_VERSION = Contract::VERSION` and `contractVersion()`, so the
+per-object version always matches the app-level handshake. Contract test:
+`tests/Contract/PublicApiV1ContractTest.php` (handshake, fail-closed event
+semantics, `InvalidArgumentException` on manipulated values, additive
+compatibility of existing fields).
+
 ## Planned shift query
 
 `PlannedShiftQueryEvent` asks activated providers synchronously for
