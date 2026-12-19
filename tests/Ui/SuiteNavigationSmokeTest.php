@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-$template = file_get_contents(__DIR__ . '/../../templates/index.php');
+require_once dirname(__DIR__) . '/bootstrap.php';
+
+$template = flzplaner_template_source(dirname(__DIR__, 2));
 $css = file_get_contents(__DIR__ . '/../../css/style.css');
 $info = file_get_contents(__DIR__ . '/../../appinfo/info.xml');
 if ($template === false || $css === false || $info === false) throw new RuntimeException('FlzPlaner-Vertragsdatei konnte nicht gelesen werden.');

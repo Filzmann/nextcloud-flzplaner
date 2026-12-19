@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/bootstrap.php';
+
 $root = dirname(__DIR__, 2);
 $technicalAdminTemplate = (string)file_get_contents($root . '/templates/admin.php');
-$template = (string)file_get_contents($root . '/templates/index.php');
+$template = flzplaner_template_source($root);
 $script = is_file($root . '/js/admin-access.js') ? (string)file_get_contents($root . '/js/admin-access.js') : '';
 $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string)file_get_contents($root . '/js/shared/overlay.js') : '';
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');

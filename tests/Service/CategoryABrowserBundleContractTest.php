@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/bootstrap.php';
+
 $root = dirname(__DIR__, 2);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
@@ -37,7 +39,7 @@ if (is_file($licensePath)) {
     }
 }
 
-$indexTemplate = (string)file_get_contents($root . '/templates/index.php');
+$indexTemplate = flzplaner_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
 foreach (['api-client', 'model', 'overlay', 'repository', 'ui'] as $asset) {
     if (!str_contains($indexTemplate, "addScript('flzplaner', 'shared/{$asset}')")) {

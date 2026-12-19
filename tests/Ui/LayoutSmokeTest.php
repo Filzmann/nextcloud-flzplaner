@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/bootstrap.php';
+
 $css = file_get_contents(__DIR__ . '/../../css/style.css');
-$template = file_get_contents(__DIR__ . '/../../templates/index.php');
+$template = flzplaner_template_source(dirname(__DIR__, 2));
 if ($css === false || $template === false) {
     throw new RuntimeException('FlzPlaner-Layoutquellen konnten nicht gelesen werden.');
 }
