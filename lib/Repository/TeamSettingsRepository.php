@@ -75,4 +75,13 @@ class TeamSettingsRepository {
             ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)));
         $qb->executeStatement();
     }
+
+    /** Entfernt nur die eine angegebene Team-Zeile; gibt zurueck, ob eine Zeile entfernt wurde. */
+    public function deleteByCode(string $teamCode): bool {
+        $qb = $this->db->getQueryBuilder();
+        $qb->delete('flz_planer_team_settings')
+            ->where($qb->expr()->eq('team_code', $qb->createNamedParameter($teamCode)));
+
+        return $qb->executeStatement() > 0;
+    }
 }

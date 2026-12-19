@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\FlzPlaner\AppInfo;
 
+use OCA\FlzPlaner\Listener\DemoContentStateChangedListener;
 use OCA\FlzPlaner\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzPlaner\Listener\PlannedShiftQueryListener;
 use OCA\FlzPlaner\Listener\ScheduleConflictQueryListener;
@@ -21,6 +22,7 @@ use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
@@ -63,6 +65,8 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, PlanerPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, PlanerProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, PlanerPermissionProviderListener::class);
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerServiceAlias(PlanerPermissionSourceInterface::class, NextcloudPlanerPermissionSource::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle und Manager-Gruppe bleiben app-lokal konfiguriert.

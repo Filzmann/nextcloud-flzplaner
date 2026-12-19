@@ -21,6 +21,10 @@ class TeamSettingsService {
         return $this->store->save($teamCode, $displayName, $config)->toArray();
     }
 
+    public function delete(string $teamCode): bool {
+        return $this->store->delete($teamCode);
+    }
+
     public function saveBureauKey(string $teamCode, string $bureauKey): array {
         return $this->store->saveBureauKey($teamCode, $bureauKey)->toArray();
     }

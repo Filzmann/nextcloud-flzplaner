@@ -73,6 +73,10 @@ class TeamSettingsStore {
         return new TeamSettings($teamCode, $displayName, $normalized);
     }
 
+    public function delete(string $teamCode): bool {
+        return $this->repository->deleteByCode($teamCode);
+    }
+
     private function defaultDisplayName(string $teamCode): string {
         $definition = $this->organization?->definitionOrDefaults() ?? PlanerOrganizationDefinition::defaults();
         return $definition->teamLabelPrefix() . ' ' . $teamCode;

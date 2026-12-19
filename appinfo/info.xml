@@ -23,6 +23,7 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
     </dependencies>
     <commands>
         <command>OCA\FlzPlaner\Command\SeedDemoCommand</command>
+        <command>OCA\FlzPlaner\Command\CleanupDemoCommand</command>
     </commands>
     <settings>
         <admin>OCA\FlzPlaner\Settings\Admin</admin>
