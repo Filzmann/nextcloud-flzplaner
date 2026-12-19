@@ -1,43 +1,20 @@
-    <div id="flz-planer-admin-access-overlay" class="flz-shared-overlay" hidden>
-        <div class="flz-shared-overlay__panel" role="dialog" aria-modal="true" aria-labelledby="flz-planer-admin-access-overlay-title">
-            <div class="flz-shared-overlay__head">
-                <h2 id="flz-planer-admin-access-overlay-title">Zeitlich begrenzter Admin-Vollzugriff</h2>
-                <button type="button" id="flz-planer-admin-access-overlay-close" class="flz-planer-icon-button" aria-label="Schließen" title="Schließen">×</button>
-            </div>
-            <div class="flz-shared-overlay__content">
-                <?php if ($_['showMissingAdminGrant'] ?? false): ?>
-                    <div class="flz-shared-overlay__warning">
-                        <strong>Kein fachlicher Admin-Vollzugriff aktiv.</strong>
-                        <p>Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Datenschutzbeauftragte und zuständige Einsatzbegleitungen können eine app-lokale Freigabe von höchstens 24 Stunden erteilen.</p>
-                    </div>
-                <?php endif; ?>
-                <?php if ($_['canManageAdminAccess'] ?? false): ?>
-                    <section id="flz-planer-full-access" class="flz-planer-admin-access" aria-labelledby="flz-planer-full-access-heading">
-                        <h2 id="flz-planer-full-access-heading">Freigabesteuerung</h2>
-                        <p>Datenschutzbeauftragte und zuständige Einsatzbegleitungen dürfen einem aktuellen Nextcloud-Administrationskonto fachlichen Vollzugriff erteilen oder ihn widerrufen. Zuständig ist eine Einsatzbegleitung nur mit aktueller Mitgliedschaft in mindestens einem Assistenzteam. Maximal 24 Stunden sind zulässig.</p>
-                        <form id="flz-planer-full-access-form">
-                            <label>Admin-Benutzerkennung <input name="targetUid" required maxlength="64" autocomplete="off"></label>
-                            <label>Dauer
-                                <select name="durationMinutes" required>
-                                    <option value="60">1 Stunde</option>
-                                    <option value="240">4 Stunden</option>
-                                    <option value="480">8 Stunden</option>
-                                    <option value="1440">24 Stunden</option>
-                                </select>
-                            </label>
-                            <label><input id="flz-planer-full-access-enabled" name="enabled" type="checkbox" required> Vollzugriff für diesen Zeitraum aktivieren</label>
-                            <button type="submit" class="primary">Freigabe aktivieren</button>
-                        </form>
-                        <p id="flz-planer-full-access-status" role="status" aria-live="polite"></p>
-                        <div class="flz-planer-table-wrap">
-                            <table class="flz-planer-table">
-                                <caption>Protokollierte Admin-Vollzugriffszeiträume</caption>
-                                <thead><tr><th>Ziel-Admin</th><th>Freigegeben von</th><th>Von</th><th>Geplant bis</th><th>Tatsächlich bis / Status</th><th>Aktion</th></tr></thead>
-                                <tbody id="flz-planer-full-access-history"><tr><td colspan="6">Freigaben werden geladen.</td></tr></tbody>
-                            </table>
-                        </div>
-                    </section>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
+<?php
+// Admin-Access-Overlay als shared UI-Element (flz_shared php-runtime, ADR 0004).
+// Texte und Klassen bleiben app-spezifisch und werden hier als Config uebergeben.
+echo \OCA\FlzPlaner\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
+    'id_prefix' => 'flz-planer',
+    'close_button_class' => 'flz-planer-icon-button',
+    'section_class' => 'flz-planer-admin-access',
+    'table_wrap_class' => 'flz-planer-table-wrap',
+    'table_class' => 'flz-planer-table',
+    'warning_html' => '<strong>Kein fachlicher Admin-Vollzugriff aktiv.</strong><p>Native Nextcloud-Administration erteilt keinen fachlichen Vollzugriff. Datenschutzbeauftragte und zuständige Einsatzbegleitungen können eine app-lokale Freigabe von höchstens 24 Stunden erteilen.</p>',
+    'manage_heading' => 'Freigabesteuerung',
+    'manage_text' => 'Datenschutzbeauftragte und zuständige Einsatzbegleitungen dürfen einem aktuellen Nextcloud-Administrationskonto fachlichen Vollzugriff erteilen oder ihn widerrufen. Zuständig ist eine Einsatzbegleitung nur mit aktueller Mitgliedschaft in mindestens einem Assistenzteam. Maximal 24 Stunden sind zulässig.',
+    'field_uid_label' => 'Admin-Benutzerkennung',
+    'field_duration_label' => 'Dauer',
+    'field_enabled_label' => 'Vollzugriff für diesen Zeitraum aktivieren',
+    'submit_label' => 'Freigabe aktivieren',
+    'table_caption' => 'Protokollierte Admin-Vollzugriffszeiträume',
+    'table_headers' => ['Ziel-Admin', 'Freigegeben von', 'Von', 'Geplant bis', 'Tatsächlich bis / Status', 'Aktion'],
+    'table_loading' => 'Freigaben werden geladen.',
+], (bool)($_['showMissingAdminGrant'] ?? false), (bool)($_['canManageAdminAccess'] ?? false));
