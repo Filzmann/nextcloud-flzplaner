@@ -6,16 +6,6 @@
 
 - Datenexport „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act, additiv; MKT-PLAN-02 vollständig): `GET /api/export/{json|csv|pdf}` liefert alle eigenen aktiven Schichtzuweisungen als Download (nur angemeldete UID, serverseitig erzwungen; 403 ohne Session, 400 bei ungültigem Format). JSON/CSV über `ShiftPlanRepository::findAssignmentsByAssistantUid` + `ScheduleService::export` + `ApiController::export`; PDF über neuen dependency-freien `PdfExportWriter` (PDF 1.4, Helvetica/WinAnsi, automatische Paginierung). TDD: `tests/Controller/ApiControllerExportTest.php` (Red→Green, inkl. CSV-Escaping, PDF-Gerüst, Fremddaten-Ausschluss) und `tests/Service/PdfExportWriterTest.php` (Header/xref/EOF, Escaping, Paginierung); Routen-Vertrag `json|csv|pdf`. PHP-/JS-Suiten grün; l10n-Kataloge, `resources/privacy-processing.json` und HANDBUCH aktualisiert.
 - info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; l10n-Kataloge synchronisiert.
-
-## 0.7.0-rc.3 (2026-12-01)
-
-- Version bump, damit `occ upgrade` die Migration Version000009Date202610270001
-  (Spalte `bureau_key` in `oc_flz_planer_team_settings`) auf Bestandsinstanzen
-  ausfuehrt, die 0.7.0-rc.2 bereits installiert hatten (Provider-Missing-Guards
-  aus PR #16 sind versionierungsneutral und bereits in rc.2 enthalten).
-
-## Unreleased
-
 - `PlanerPermissionProvider` projiziert Team-Regeln nicht mehr pro Team (bisher
   10 Regeln × N Teams), sondern eine Regel pro Berechtigung mit Objekt
   „Eigenes Assistenzteam“ und Scope `team:own`: Bedingung `any(all team groups)`,
@@ -92,6 +82,13 @@
 - Belegte Assistenzschichten als versionierte read-only Planungskonflikte
   veröffentlicht; Kalenderdienste blockieren Planvorschlag, Festschichten und
   manuelle Zuweisungen und erscheinen datensparsam als `Dienst/Büro`.
+
+## 0.7.0-rc.3 (2026-12-01)
+
+- Version bump, damit `occ upgrade` die Migration Version000009Date202610270001
+  (Spalte `bureau_key` in `oc_flz_planer_team_settings`) auf Bestandsinstanzen
+  ausfuehrt, die 0.7.0-rc.2 bereits installiert hatten (Provider-Missing-Guards
+  aus PR #16 sind versionierungsneutral und bereits in rc.2 enthalten).
 
 ## 0.7.0-rc.2
 

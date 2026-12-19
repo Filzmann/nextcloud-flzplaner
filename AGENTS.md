@@ -149,8 +149,8 @@ Vor groesseren Refactorings zuerst Charakterisierungstests fuer das bestehende g
 - Schnelle PHP-Suite: `php tests/run.php`
 - Schnelle JavaScript-Suite: `node tests/run-js.mjs`
 - Authentifizierter DOM-/CSRF-/API-Smoke: `FLZP_BASE_URL=... FLZP_USER=... FLZP_PASSWORD=... tests/http-smoke.sh`
-- Nach LocalBase-Aenderungen mindestens die betroffenen FlzPlaner-Smoke-/Contract-Tests laufen lassen.
-- Gemeinsame LocalBase-Test-Helper nutzen, wenn dadurch echte Setup-Duplizierung verschwindet, ohne die Lesbarkeit des einzelnen Tests zu verschlechtern.
+- Nach Aenderungen an gemeinsamen flz_shared-Bausteinen mindestens die betroffenen FlzPlaner-Smoke-/Contract-Tests laufen lassen.
+- Gemeinsame Test-Harness-Helper aus dem Parent (`test-harness/`) nutzen, wenn dadurch echte Setup-Duplizierung verschwindet, ohne die Lesbarkeit des einzelnen Tests zu verschlechtern.
 - Bei Controller-, DI-, Migrations- oder Nextcloud-Container-Aenderungen zusaetzlich gezielte DDEV-/`occ`-Checks ausfuehren.
 
 Wichtige lokale Pruefungen:
