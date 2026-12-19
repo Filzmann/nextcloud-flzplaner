@@ -5,7 +5,7 @@
 ?>
 <section id="flzplaner-admin" class="section flz-planer-admin" aria-labelledby="flz-planer-admin-heading">
     <h2 id="flz-planer-admin-heading"><?php p($l->t('Assistenzplanung')); ?></h2>
-    <section class="flz-planer-admin-panel" aria-labelledby="flz-planer-demo-heading">
+    <section class="flz-planer-admin-panel flz-box" aria-labelledby="flz-planer-demo-heading">
         <h3 id="flz-planer-demo-heading"><?php p($l->t('Demo-Pack')); ?></h3>
         <p><?php p($l->t('Das Pack legt Team A, Team B und Team C mit synthetischen Einsatzbegleitungen, Assistenzkräften und Standardschichten an. Es wird ausschließlich nach dieser Bestätigung installiert.')); ?></p>
         <p><?php p($l->t('Fremde Konten und read-only LDAP-Gruppen werden vor der ersten Änderung abgewiesen.')); ?></p>

@@ -23,7 +23,7 @@ assert(!neutralPreferenceHtml.includes('flz-planer-preference-marker--neutral'),
 assert(!neutralPreferenceHtml.includes('☆'), 'Ein neutraler Chip darf keinen Platzhalterstern anzeigen.');
 assert(neutralPreferenceHtml.includes('flz-planer-chip--editable'), 'Das Overlay muss am gesamten eigenen Chip hängen.');
 assert(neutralPreferenceHtml.includes('tabindex="0" aria-label="Schichtaktionen für Neutral"'), 'Der Chip muss das Hover-Overlay auch per Tastatur öffnen können.');
-assert(neutralPreferenceHtml.includes('class="flz-planer-preference-panel"'), 'Hover und Tastaturfokus benötigen ein kompaktes Auswahlpanel.');
+assert(neutralPreferenceHtml.includes('class="flz-planer-preference-panel flz-buttonset"'), 'Hover und Tastaturfokus benötigen ein kompaktes Auswahlpanel.');
 assert(neutralPreferenceHtml.includes('aria-label="Als Lieblingsschicht markieren"'));
 assert(neutralPreferenceHtml.includes('title="Als Lieblingsschicht markieren"'), 'Der Stern braucht einen sichtbaren Hover-Tooltip.');
 assert(neutralPreferenceHtml.includes('aria-hidden="true">★</span>'));

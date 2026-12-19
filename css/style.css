@@ -70,7 +70,6 @@
 .flz-planer-proposal-head h3 { margin: 0; font-size: .95rem; }
 .flz-planer-empty-summary { font-size: .78rem; }
 .flz-planer-proposal-help { margin: 2px 0 5px; font-size: .78rem; }
-.flz-planer-proposal-help summary { cursor: pointer; }
 .flz-planer-proposal-help p { margin: 3px 0; }
 .flz-planer-workload-view .flz-planer-proposal-candidates { display: flex; flex-wrap: wrap; gap: 2px 5px; padding: 0; list-style: none; }
 .flz-planer-workload-view .flz-planer-proposal-candidates li { white-space: nowrap; }
@@ -162,7 +161,6 @@
 }
 
 .flz-planer-table {
-    width: 100%;
     border-collapse: separate;
     border-spacing: 0;
 }
@@ -172,7 +170,6 @@
     border-bottom: 1px solid var(--color-border);
     border-right: 1px solid var(--color-border);
     padding: 8px;
-    vertical-align: top;
     background: var(--color-main-background);
 }
 

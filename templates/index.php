@@ -5,6 +5,7 @@
 \OCP\Util::addScript('flzplaner', 'shared/ui');
 \OCP\Util::addScript('flzplaner', 'shared/overlay');
 \OCP\Util::addScript('flzplaner', 'shared/app-shell');
+\OCP\Util::addScript('flzplaner', 'shared/components');
 \OCP\Util::addScript('flzplaner', 'admin-access');
 \OCP\Util::addScript('flzplaner', 'modules/api');
 \OCP\Util::addScript('flzplaner', 'modules/ui');

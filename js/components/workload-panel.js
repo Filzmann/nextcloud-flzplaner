@@ -8,7 +8,7 @@
         const canCoordinate = !!plan.team.canCoordinate;
         if (!canCoordinate) return '';
         const rows = plan.workload || [];
-        return `<section class="flz-planer-section flz-planer-workload-view" aria-labelledby="flz-planer-workload-heading">
+        return `<section class="flz-planer-section flz-planer-workload-view flz-box" aria-labelledby="flz-planer-workload-heading">
             <div class="flz-planer-section-head"><h2 id="flz-planer-workload-heading">${translate('flzplaner', 'Teamauslastung')} · ${esc(plan.month)}</h2></div>
             ${renderOverview(rows)}
             ${renderProposal(plan, rows)}
@@ -17,7 +17,7 @@
 
     function renderOverview(rows) {
         if (!rows.length) return `<p>${translate('flzplaner', 'Noch keine Auslastungsdaten vorhanden.')}</p>`;
-        return `<div class="flz-planer-table-wrap"><table class="flz-planer-table flz-planer-workload-table"><thead><tr><th scope="col">${translate('flzplaner', 'Person')}</th><th scope="col">${translate('flzplaner', 'Monat')}</th><th scope="col">${translate('flzplaner', 'Kalenderwochen')}</th></tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${esc(row.displayName || row.uid)}</th><td>${renderCapacity(row.monthCount, row.monthlyMin, row.monthlyMax)}</td><td>${renderWeeks(row)}</td></tr>`).join('')}</tbody></table></div>`;
+        return `<div class="flz-planer-table-wrap flz-table-wrap"><table class="flz-planer-table flz-planer-workload-table flz-table"><thead><tr><th scope="col">${translate('flzplaner', 'Person')}</th><th scope="col">${translate('flzplaner', 'Monat')}</th><th scope="col">${translate('flzplaner', 'Kalenderwochen')}</th></tr></thead><tbody>${rows.map(row => `<tr><th scope="row">${esc(row.displayName || row.uid)}</th><td>${renderCapacity(row.monthCount, row.monthlyMin, row.monthlyMax)}</td><td>${renderWeeks(row)}</td></tr>`).join('')}</tbody></table></div>`;
     }
 
     function renderWeeks(row) {
@@ -49,8 +49,8 @@
         }
         const emptySummary = emptyCount ? `<span class="flz-planer-muted flz-planer-empty-summary">${esc(emptyCount)} ${emptyCount === 1 ? translate('flzplaner', 'Schicht') : translate('flzplaner', 'Schichten')} ${translate('flzplaner', 'ohne Wünsche')}</span>` : '';
         const unavailableSummary = unavailableCount ? `<span class="flz-planer-vacation-summary">${esc(unavailableCount)} ${unavailableCount === 1 ? translate('flzplaner', 'Urlaubskonflikt') : translate('flzplaner', 'Urlaubskonflikte')} ${translate('flzplaner', 'nicht vorgeschlagen')}</span>` : '';
-        const table = rows.length ? `<div class="flz-planer-table-wrap"><table class="flz-planer-table"><thead><tr><th scope="col">${translate('flzplaner', 'Tag')}</th><th scope="col">${translate('flzplaner', 'Schicht')}</th><th scope="col">${translate('flzplaner', 'Reihenfolge')}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="flz-planer-muted">${translate('flzplaner', 'Noch keine Wünsche für einen Vorschlag vorhanden.')}</p>`;
-        return `<section class="flz-planer-plan-proposal" aria-labelledby="flz-planer-proposal-heading"><div class="flz-planer-proposal-head"><h3 id="flz-planer-proposal-heading">${translate('flzplaner', 'Grober Planvorschlag')}</h3><span>${unavailableSummary}${emptySummary}</span></div><details class="flz-planer-proposal-help"><summary>${translate('flzplaner', 'Sortierung')}</summary><p>${translate('flzplaner', 'Urlaub wird nicht vorgeschlagen. Feste Schichten bleiben gesetzt. Danach folgen Lieblingsschichten, normale Wünsche und zuletzt Notfallschichten; bei gleicher Präferenz wird die geringere Auslastung bevorzugt.')}</p></details>${table}</section>`;
+        const table = rows.length ? `<div class="flz-planer-table-wrap flz-table-wrap"><table class="flz-planer-table flz-table"><thead><tr><th scope="col">${translate('flzplaner', 'Tag')}</th><th scope="col">${translate('flzplaner', 'Schicht')}</th><th scope="col">${translate('flzplaner', 'Reihenfolge')}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="flz-planer-muted">${translate('flzplaner', 'Noch keine Wünsche für einen Vorschlag vorhanden.')}</p>`;
+        return `<section class="flz-planer-plan-proposal" aria-labelledby="flz-planer-proposal-heading"><div class="flz-planer-proposal-head"><h3 id="flz-planer-proposal-heading">${translate('flzplaner', 'Grober Planvorschlag')}</h3><span>${unavailableSummary}${emptySummary}</span></div><details class="flz-planer-proposal-help flz-details"><summary>${translate('flzplaner', 'Sortierung')}</summary><p>${translate('flzplaner', 'Urlaub wird nicht vorgeschlagen. Feste Schichten bleiben gesetzt. Danach folgen Lieblingsschichten, normale Wünsche und zuletzt Notfallschichten; bei gleicher Präferenz wird die geringere Auslastung bevorzugt.')}</p></details>${table}</section>`;
     }
 
     function proposalCandidate(candidate, workload) {

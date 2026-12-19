@@ -22,7 +22,7 @@
         const vacationGroups = groupVacations(days);
 
         return `
-            <section class="flz-planer-section">
+            <section class="flz-planer-section flz-box">
                 <div class="flz-planer-section-head">
                     <h2>${esc(team.displayName || team.code)} - ${esc(plan.month)}${personalWorkload ? `<span class="flz-planer-personal-month-capacity" aria-label="${translate('flzplaner', 'Monatsauslastung')}">${renderCapacity(personalWorkload.monthCount, personalWorkload.monthlyMin, personalWorkload.monthlyMax)}</span>` : ''}</h2>
                     <div class="flz-planer-plan-meta">
@@ -31,8 +31,8 @@
                     </div>
                 </div>
                 <div class="flz-planer-desktop-plan">
-                    <div class="flz-planer-table-wrap">
-                        <table class="flz-planer-table flz-planer-month-table">
+                    <div class="flz-planer-table-wrap flz-table-wrap">
+                        <table class="flz-planer-table flz-planer-month-table flz-table">
                         <thead>
                             <tr>
                                 <th scope="col" class="flz-planer-week-column"><span class="flz-planer-visually-hidden">${translate('flzplaner', translate('flzplaner', 'Kalenderwoche'))}</span></th>
@@ -231,7 +231,7 @@
                     ${candidates.map(candidate => renderCandidateChip(candidate, canCoordinate, slot.id, mutable)).join('')}
                 </div>
                 ${renderFixedConflict(slot, candidates, canCoordinate, mutable)}
-                <div class="flz-planer-cell-actions">
+                <div class="flz-planer-cell-actions flz-buttonset">
                     ${selfAction}
                     ${slot.selfUnavailable && !canCoordinate ? `<span class="flz-planer-badge">${translate('flzplaner', 'Nicht verfügbar')}</span>` : ''}
                     ${canCoordinate && mutable ? renderAssignmentControl(slot, team, candidates, surface) : ''}
