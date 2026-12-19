@@ -78,7 +78,8 @@ class ScheduleService {
             $slot->candidates = $this->candidatePayload($slotCandidates, $assistantLabels, $currentUid, $slot->workDate, $slot->segmentKey, $workloadByUid, $planningContext['unavailable']);
             $slotPayload = $slot->toArray();
             $slotPayload['fixedConflict'] = $fixedConflicts[$slot->id] ?? null;
-            $slotPayload['selfUnavailable'] = isset($deletedFixedSlots[$slot->id]);
+            $slotPayload['selfUnavailable'] = isset($deletedFixedSlots[$slot->id])
+                || isset($planningContext['unavailable'][$slot->workDate.'|'.$slot->segmentKey][$currentUid]);
             $slotsByDate[$slot->workDate][] = $slotPayload;
         }
 

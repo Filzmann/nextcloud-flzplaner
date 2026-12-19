@@ -11,6 +11,32 @@
             this.workloadOverlay = this.byId('flz-planer-workload-overlay');
             this.panel.addEventListener('click', event => this.handleClick(event));
             this.workloadOverlay?.addEventListener('click', event => this.handleClick(event));
+            if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                document.addEventListener('click', event => this.closeFloatingOnOutsideClick(event));
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') this.closeFloatingSurfaces();
+                });
+            }
+        }
+
+        /** Schließt alle offenen Popups (Assignment-Picker, Notiz-Editoren), damit keine Aktion blockiert wird. */
+        closeFloatingSurfaces() {
+            for (const surface of [this.panel, this.workloadOverlay]) {
+                if (!surface || typeof surface.querySelectorAll !== 'function') continue;
+                surface.querySelectorAll('[data-assignment-picker]').forEach(picker => { picker.hidden = true; });
+                surface.querySelectorAll('[data-assignment-trigger]').forEach(trigger => { trigger.setAttribute('aria-expanded', 'false'); });
+                surface.querySelectorAll('.flz-planer-shift-note-editor').forEach(editor => { editor.hidden = true; });
+                surface.querySelectorAll('.flz-planer-preference-panel').forEach(preferencePanel => { preferencePanel.hidden = true; });
+            }
+        }
+
+        closeFloatingOnOutsideClick(event) {
+            const target = event.target;
+            if (target instanceof Element && typeof target.closest === 'function'
+                && (target.closest('.flz-planer-assignment-control') || target.closest('.flz-planer-shift-note-editor') || target.closest('[data-candidate-note-entry]') || target.closest('[data-candidate-chip]'))) {
+                return;
+            }
+            this.closeFloatingSurfaces();
         }
 
         render(state, team) {
@@ -44,8 +70,21 @@
         }
 
         async handleClick(event) {
-            const button = event.target instanceof Element ? event.target.closest('button[data-action]') : null;
+            const target = event.target instanceof Element ? event.target : null;
+            const button = target ? target.closest('button[data-action]') : null;
+            if (!button && target) {
+                // Klick auf den Chip-Körper schaltet dessen Aktions-Popup (Stern/Rettungsring/Info) um.
+                const chip = target.closest('[data-candidate-chip]');
+                if (chip) {
+                    const preferencePanel = typeof chip.querySelector === 'function' ? chip.querySelector('.flz-planer-preference-panel') : null;
+                    if (preferencePanel) preferencePanel.hidden = !preferencePanel.hidden;
+                    return;
+                }
+                return;
+            }
             if (!button) return;
+            // Noch offene Fenster schließen, damit die Aktion nicht ins Leere läuft oder blockiert wird.
+            this.closeFloatingSurfaces();
             if (button.dataset.action === 'open-candidate-note-editor') return this.setCandidateNoteEditor(button, true);
             if (button.dataset.action === 'close-candidate-note-editor') return this.setCandidateNoteEditor(button, false);
             if (button.dataset.action === 'add-shift-row') return this.addShiftRow();

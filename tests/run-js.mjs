@@ -16,6 +16,7 @@ runJavaScriptSuite({
         'tests/js/model-smoke.js',
         'tests/js/month-plan-smoke.js',
         'tests/js/plan-app-preference-smoke.js',
+        'tests/js/plan-panel-floating-smoke.js',
         'tests/js/plan-app-settings-smoke.js',
         'tests/js/plan-panel-personal-settings-smoke.js',
         'tests/js/plan-repository-smoke.js',
