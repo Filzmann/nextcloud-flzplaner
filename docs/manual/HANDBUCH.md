@@ -12,6 +12,10 @@ Die wichtigsten Bedienschritte im Überblick:
 
 ![Bedienung mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
+![Auslastung des Assistenzteams mit synthetischen Demo-Daten](screenshots/auslastung.png)
+
+![Einstellungen des Assistenzteams mit synthetischen Demo-Daten](screenshots/einstellungen.png)
+
 **Datenexport „Alle meine Einsätze" (Art. 20 DSGVO / EU Data Act):** Über
 `GET /api/export/json`, `GET /api/export/csv` oder `GET /api/export/pdf`
 laden Sie alle Ihre eigenen Schichtzuweisungen als maschinenlesbare Datei
