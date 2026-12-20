@@ -345,6 +345,18 @@ OC.L10N.register(
   "von maximal": "von maximal",
   "von mindestens": "von mindestens",
   "wurden als Demoteams angelegt.": "wurden als Demoteams angelegt.",
-  "Über persönlichem Maximum": "Über persönlichem Maximum"
+  "Über persönlichem Maximum": "Über persönlichem Maximum",
+  "Die Bereinigung muss ausdrücklich bestätigt werden.": "Die Bereinigung muss ausdrücklich bestätigt werden.",
+  "Demo-Daten konnten nicht entfernt werden.": "Demo-Daten konnten nicht entfernt werden.",
+  "Entfernt Team A, Team B und Team C samt synthetischen Demokonten vollständig wieder.": "Entfernt Team A, Team B und Team C samt synthetischen Demokonten vollständig wieder.",
+  "wurden als Demoteams entfernt.": "wurden als Demoteams entfernt.",
+  "Demokonten und": "Demokonten und",
+  "Demogruppen entfernt.": "Demogruppen entfernt.",
+  "Demo-Pack ist aktiv.": "Demo-Pack ist aktiv.",
+  "Demo-Pack ist nicht aktiv.": "Demo-Pack ist nicht aktiv.",
+  "Ich bestätige die Entfernung der synthetischen Demodaten.": "Ich bestätige die Entfernung der synthetischen Demodaten.",
+  "Planer-Demo-Pack entfernen": "Planer-Demo-Pack entfernen",
+  "Demo-Pack wird entfernt …": "Demo-Pack wird entfernt …",
+  "Das Demo-Pack konnte nicht entfernt werden.": "Das Demo-Pack konnte nicht entfernt werden.",
 }
 );

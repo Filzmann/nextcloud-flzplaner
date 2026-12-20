@@ -26,7 +26,7 @@ assert(html.includes('data-action="open-assignment-picker"'));
 assert(html.includes('aria-label="Assistenz zuteilen"'));
 assert(html.includes('data-assignment-trigger="7"'));
 assert(html.includes('aria-expanded="false"'));
-assert(html.includes('class="flz-planer-assignment-picker"'));
+assert(html.includes('class="flz-planer-assignment-picker flz-buttonset"'));
 assert(html.includes('role="group"'));
 assert(html.includes('aria-label="Assistenz auswählen"'));
 assert(html.includes('data-action="add-selected" data-slot-id="7" data-target-uid="alice"'));

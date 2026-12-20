@@ -239,7 +239,11 @@ assertDomainException(
 assertSameValue($addedBeforeVacation, count($store->added), 'Eine wegen Urlaub abgewiesene Zuweisung darf nichts speichern.');
 $vacationPlan = $service->monthPlan($ebTeam, '2026-07', 'test-eb');
 assertSameValue(true, $vacationPlan['days'][0]['slots'][0]['candidates'][0]['unavailable'] ?? false, 'Bestehende Wünsche im Urlaub müssen als Konflikt markiert werden.');
+$vacationOwnPlan = $service->monthPlan($assistantTeam, '2026-07', 'assistant-a');
+assertSameValue(true, $vacationOwnPlan['days'][0]['slots'][0]['selfUnavailable'] ?? null, 'Im Urlaub muss der Slot für die eigene Person als nicht verfügbar markiert sein, damit kein "+ ich" angeboten wird.');
 $planningHints->blockVacation = false;
+$ownPlan = $service->monthPlan($assistantTeam, '2026-07', 'assistant-a');
+assertSameValue(false, $ownPlan['days'][0]['slots'][0]['selfUnavailable'] ?? true, 'Ohne Urlaub darf der Slot nicht als blockiert markiert sein.');
 
 $service->removeCandidate($assistantTeam, '2026-07', 9, '', 'assistant-a');
 assertSameValue(

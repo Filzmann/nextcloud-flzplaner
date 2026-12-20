@@ -19,6 +19,7 @@ return [
         ['name' => 'api#reportFixedConflict', 'url' => '/api/teams/{teamCode}/months/{month}/slots/{slotId}/fixed-conflict/report', 'verb' => 'POST', 'requirements' => ['slotId' => '\\d+']],
         ['name' => 'api#resolveFixedConflict', 'url' => '/api/teams/{teamCode}/months/{month}/slots/{slotId}/fixed-conflict/resolve', 'verb' => 'POST', 'requirements' => ['slotId' => '\\d+']],
         ['name' => 'demo_admin#install', 'url' => '/api/admin/demo-pack/install', 'verb' => 'POST'],
+        ['name' => 'demo_admin#cleanup', 'url' => '/api/admin/demo-pack/cleanup', 'verb' => 'POST'],
         ['name' => 'temporary_admin_access#status', 'url' => '/api/admin/full-access', 'verb' => 'GET'],
         ['name' => 'temporary_admin_access#activate', 'url' => '/api/admin/full-access', 'verb' => 'POST'],
         ['name' => 'temporary_admin_access#revoke', 'url' => '/api/admin/full-access/{targetUid}', 'verb' => 'DELETE'],

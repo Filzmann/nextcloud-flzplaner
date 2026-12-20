@@ -147,3 +147,18 @@ In einer freigegebenen DDEV- oder Staging-Umgebung mit synthetischen Konten prü
 - Ablauf, Widerruf und Verlust des nativen Adminstatus entziehen den
   fachlichen Vollzugriff; der rollenabhängige Einstieg bleibt per Tastatur
   erreichbar und legt gewöhnlichen Konten keinen Schutzstatus offen.
+
+## DDEV-Abnahmelauf 2026-12-19 (maschinell prüfbarer Anteil)
+
+Maschinell geprüft in diesem Lauf (DDEV `nextcloud-dev`, Nextcloud 35.0.3.2, `occ status`: maintenance false, needsDbUpgrade false):
+
+- App ist enabled (`occ config:app:get flzplaner enabled` = yes).
+- PHP-Suite `php tests/run.php`: OK. JS-Suite `node tests/run-js.mjs`: OK.
+- Browser (headless Chrome, synthetischer Account `brwcheck`): `GET /index.php/apps/flzplaner/` → HTTP 200, App-Root vorhanden; keine JS-Konsolenfehler außer den umgebungsbedingten Theming-Favicon-500ern (appdata-Theming in DDEV nicht schreibbar) und fachlich erwarteten 403s (fehlende Berechtigung des synthetischen Accounts).
+
+- `tests/http-smoke.sh` (brwcheck): OK. `tests/access-matrix-ddev-smoke.sh`: OK. `tests/integration-ddev-smoke.sh`: OK. `tests/privacy-ddev-smoke.sh`: OK (selbstaufräumend).
+- `tests/browser-ddev-smoke.sh`: FEHLGESCHLAGEN am Schritt „Geöffneter exakter Schichtanmerkungseditor“ (deterministisch, auch mit `flz-smoke`; flzplaner wurde in diesem Lauf nicht geändert) — offener Punkt, kein Regression durch diesen Lauf.
+- `tests/access-http-smoke.sh`: nicht ausgeführt (setzt HTTP-Basic-Auth voraus, in dieser DDEV-Instanz nicht nutzbar); Access-Matrix stattdessen über access-matrix-ddev-smoke + Browser geprüft.
+
+
+Manuelle Browser-Feinschritte (Tastatur/Fokus im Detail, reale Smartphone-Ansicht) bleiben außerhalb dieses Laufs und sind — soweit nicht oben als bestanden belegt — als „nicht geprüft“ zu werten.

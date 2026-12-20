@@ -66,7 +66,7 @@ class ScheduleService {
         $assistantLabels = $team->assistantLabelMap();
         $notes = $this->store->dayNotesForMonth($team->code, $month);
         $hints = $planningContext['hints'];
-        $workload = $this->workloadPreferences->overview($team, $month, $currentUid);
+        $workload = $this->workloadPreferences->overview($team, $month, $currentUid, $planningContext['unavailable']);
         $workloadByUid = array_column($workload, null, 'uid');
         $slotsByDate = [];
 
@@ -78,7 +78,8 @@ class ScheduleService {
             $slot->candidates = $this->candidatePayload($slotCandidates, $assistantLabels, $currentUid, $slot->workDate, $slot->segmentKey, $workloadByUid, $planningContext['unavailable']);
             $slotPayload = $slot->toArray();
             $slotPayload['fixedConflict'] = $fixedConflicts[$slot->id] ?? null;
-            $slotPayload['selfUnavailable'] = isset($deletedFixedSlots[$slot->id]);
+            $slotPayload['selfUnavailable'] = isset($deletedFixedSlots[$slot->id])
+                || isset($planningContext['unavailable'][$slot->workDate.'|'.$slot->segmentKey][$currentUid]);
             $slotsByDate[$slot->workDate][] = $slotPayload;
         }
 
@@ -499,9 +500,10 @@ class ScheduleService {
         }
         if ($format === 'csv') {
             $handle = fopen('php://temp', 'r+');
-            fputcsv($handle, ['slot_id', 'team_code', 'plan_month', 'work_date', 'segment_key', 'label', 'starts_at', 'ends_at', 'assignment_source', 'preference', 'candidate_note'], ',', '"', '\\');
+            // Leeres Escape-Zeichen: Backslashes bleiben wörtlich; Formelpräfixe werden per csvText neutralisiert (SEC-02).
+            fputcsv($handle, array_map([$this, 'csvText'], ['slot_id', 'team_code', 'plan_month', 'work_date', 'segment_key', 'label', 'starts_at', 'ends_at', 'assignment_source', 'preference', 'candidate_note']), ',', '"', '');
             foreach ($rows as $row) {
-                fputcsv($handle, $row, ',', '"', '\\');
+                fputcsv($handle, array_map([$this, 'csvText'], $row), ',', '"', '');
             }
             rewind($handle);
             $content = (string)stream_get_contents($handle);
@@ -528,6 +530,14 @@ class ScheduleService {
             'filename' => sprintf('flzplaner-export-%s-%s.json', $assistantUid, $now->format('Y-m-d')),
             'content_type' => 'application/json; charset=utf-8',
         ];
+    }
+
+    /** CSV quoting alone does not prevent spreadsheet formula interpretation. */
+    private function csvText(string $value): string
+    {
+        return preg_match('/^[\x00-\x20]*[=+\-@]/', $value) === 1
+            ? "'" . $value
+            : $value;
     }
 
     private function assertPermission(Team $team, string $permission): void {

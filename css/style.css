@@ -1,13 +1,6 @@
 #flzplaner-app {
-    box-sizing: border-box;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 24px;
     padding-bottom: 120px;
-    background: var(--color-main-background);
 }
 
 .flz-planer-head {
@@ -44,28 +37,6 @@
     font-weight: 600;
 }
 
-.flz-planer-tabs {
-    border-bottom: 1px solid var(--color-border);
-    margin-bottom: 16px;
-}
-
-.flz-planer-tab {
-    margin: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: 0;
-    background: transparent;
-}
-
-.flz-planer-tab.is-active {
-    border-color: var(--color-primary-element);
-    font-weight: 700;
-}
-
-.flz-planer-tab:focus-visible {
-    outline: 2px solid var(--color-primary-element);
-    outline-offset: 2px;
-}
-
 .flz-planer-tab-area { position: relative; }
 .flz-planer-workload-overlay {
     position: absolute;
@@ -99,7 +70,6 @@
 .flz-planer-proposal-head h3 { margin: 0; font-size: .95rem; }
 .flz-planer-empty-summary { font-size: .78rem; }
 .flz-planer-proposal-help { margin: 2px 0 5px; font-size: .78rem; }
-.flz-planer-proposal-help summary { cursor: pointer; }
 .flz-planer-proposal-help p { margin: 3px 0; }
 .flz-planer-workload-view .flz-planer-proposal-candidates { display: flex; flex-wrap: wrap; gap: 2px 5px; padding: 0; list-style: none; }
 .flz-planer-workload-view .flz-planer-proposal-candidates li { white-space: nowrap; }
@@ -191,7 +161,6 @@
 }
 
 .flz-planer-table {
-    width: 100%;
     border-collapse: separate;
     border-spacing: 0;
 }
@@ -201,7 +170,6 @@
     border-bottom: 1px solid var(--color-border);
     border-right: 1px solid var(--color-border);
     padding: 8px;
-    vertical-align: top;
     background: var(--color-main-background);
 }
 
@@ -558,7 +526,9 @@
     padding: 3px 8px;
 }
 
-.flz-planer-icon-button {
+/* Basis (display/align/justify/padding:0/cursor, focus-visible outline, danger-Farbe)
+   kommt aus flz-icon-btn (flz_shared browser 0.7.0); hier nur app-spezifische Overrides. */
+.flz-icon-btn.flz-planer-icon-button {
     width: 32px;
     min-width: 32px;
     padding: 3px;

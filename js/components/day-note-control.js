@@ -10,7 +10,7 @@
 
         return `
             <textarea rows="2" maxlength="2000" aria-label="${translate('flzplaner', 'Bemerkung für')} ${esc(dateShort(day.date))}" data-note-date="${esc(day.date)}">${esc(day.note || '')}</textarea>
-            <button type="button" class="flz-planer-small flz-planer-icon-button" aria-label="${translate('flzplaner', 'Bemerkung für')} ${esc(dateShort(day.date))} ${translate('flzplaner', 'speichern')}" data-action="save-note" data-date="${esc(day.date)}">&#10003;</button>
+            <button type="button" class="flz-icon-btn flz-planer-small flz-planer-icon-button icon icon-checkmark" aria-label="${translate('flzplaner', 'Bemerkung für')} ${esc(dateShort(day.date))} ${translate('flzplaner', 'speichern')}" data-action="save-note" data-date="${esc(day.date)}"></button>
         `;
     }
 

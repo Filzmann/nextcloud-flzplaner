@@ -150,6 +150,11 @@ namespace {
             'segment_key' => 'late', 'label' => 'Spätschicht', 'starts_at' => '14:00', 'ends_at' => '22:00',
             'assignment_source' => 'regular', 'preference' => 'neutral', 'candidate_note' => 'Zeile mit "Anführungszeichen", Komma' . "\n" . 'und Umbruch',
         ],
+        [
+            'id' => '13', 'team_code' => 'TEAM-A', 'plan_month' => '2026-12', 'work_date' => '2026-12-10',
+            'segment_key' => 'night', 'label' => 'Nachtschicht', 'starts_at' => '22:00', 'ends_at' => '06:00',
+            'assignment_source' => 'manual', 'preference' => 'neutral', 'candidate_note' => '=SUM(A1:A2) Pfad\\Name',
+        ],
     ];
     $store->byAssistant['bob'] = [
         [
@@ -191,7 +196,7 @@ namespace {
         throw new \RuntimeException('Export muss auf den aufrufenden Assistenten begrenzt sein.');
     }
     $payload = json_decode($response->getContent(), true);
-    if (!is_array($payload) || ($payload['app'] ?? '') !== 'flzplaner' || ($payload['assistant_uid'] ?? '') !== 'alice' || ($payload['count'] ?? -1) !== 2) {
+    if (!is_array($payload) || ($payload['app'] ?? '') !== 'flzplaner' || ($payload['assistant_uid'] ?? '') !== 'alice' || ($payload['count'] ?? -1) !== 3) {
         throw new \RuntimeException('JSON-Payload muss app/assistant_uid/count korrekt gesetzt haben.');
     }
     $first = $payload['assignments'][0] ?? [];
@@ -222,6 +227,14 @@ namespace {
     }
     if ($response->getContentType() !== 'text/csv; charset=utf-8' || !str_ends_with($response->getFilename(), '.csv')) {
         throw new \RuntimeException('CSV-Content-Type/Dateiname falsch.');
+    }
+    // Formel-Neutralisierung (SEC-02): führendes =, +, -, @ (auch nach Leerzeichen) erhält ein Apostroph-Präfix.
+    if (!str_contains($response->getContent(), "'=SUM(A1:A2) Pfad\\Name")) {
+        throw new \RuntimeException('CSV-Formelpräfix muss neutralisiert werden (Apostroph-Präfix).');
+    }
+    // Backslash-Escape deaktiviert: Backslashes bleiben wörtlich.
+    if (!str_contains($response->getContent(), 'Pfad\\Name') || str_contains($response->getContent(), 'Pfad\\"')) {
+        throw new \RuntimeException('Backslash muss wörtlich bleiben (leeres Escape-Zeichen).');
     }
 
     // 3b) PDF-Export: valides PDF mit eigenem Titel, application/pdf.

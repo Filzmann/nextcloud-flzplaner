@@ -12,8 +12,8 @@
 
         return `
             <span class="flz-planer-assignment-control" data-assignment-control="${esc(slot.id)}">
-                <button type="button" class="flz-planer-small flz-planer-icon-button" aria-label="${translate('flzplaner', 'Assistenz zuteilen')}" aria-controls="${pickerId}" aria-expanded="false" data-action="open-assignment-picker" data-assignment-trigger="${esc(slot.id)}" data-slot-id="${esc(slot.id)}" ${assistants.length === 0 ? 'disabled' : ''}>+</button>
-                <span id="${pickerId}" class="flz-planer-assignment-picker" role="group" aria-label="${translate('flzplaner', 'Assistenz auswählen')}" data-assignment-picker="${esc(slot.id)}" hidden>
+                <button type="button" class="flz-icon-btn flz-planer-small flz-planer-icon-button icon icon-add" aria-label="${translate('flzplaner', 'Assistenz zuteilen')}" aria-controls="${pickerId}" aria-expanded="false" data-action="open-assignment-picker" data-assignment-trigger="${esc(slot.id)}" data-slot-id="${esc(slot.id)}" ${assistants.length === 0 ? 'disabled' : ''}></button>
+                <span id="${pickerId}" class="flz-planer-assignment-picker flz-buttonset" role="group" aria-label="${translate('flzplaner', 'Assistenz auswählen')}" data-assignment-picker="${esc(slot.id)}" hidden>
                     ${assistants.length === 0 ? `<span>${translate('flzplaner', 'Keine Assistenz verfügbar')}</span>` : assistants.map(assistant => option(assistant, slot.id)).join('')}
                 </span>
             </span>

@@ -41,7 +41,7 @@
 
         if (!team.canCoordinate) {
             return `
-                <section class="flz-planer-section">
+                <section class="flz-planer-section flz-box">
                     <div class="flz-planer-section-head">
                         <h2>${esc(team.displayName || team.code)}</h2>
                     </div>
@@ -57,7 +57,7 @@
         }
 
         return `
-            <section class="flz-planer-section">
+            <section class="flz-planer-section flz-box">
                 <div class="flz-planer-section-head">
                     <h2>${esc(team.displayName || team.code)}</h2>
                 </div>

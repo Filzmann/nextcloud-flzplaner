@@ -30,7 +30,7 @@ const ebHtml = window.FlzPlaner.workloadPanel.render(plan);
 assert(ebHtml.includes('id="flz-planer-workload-heading"'));
 assert(ebHtml.includes('class="flz-planer-week-capacities"'), 'Kalenderwochen müssen kompakt in einer gemeinsamen Zeile gruppiert werden.');
 assert(!ebHtml.includes('<br>'), 'Kalenderwochen dürfen das Overlay nicht durch erzwungene Zeilenumbrüche aufblähen.');
-assert(ebHtml.includes('<details class="flz-planer-proposal-help"><summary>Sortierung</summary>'), 'Die ausführliche Sortiererklärung muss platzsparend einklappbar sein.');
+assert(ebHtml.includes('<details class="flz-planer-proposal-help flz-details"><summary>Sortierung</summary>'), 'Die ausführliche Sortiererklärung muss platzsparend einklappbar sein.');
 assert(ebHtml.includes('1 Schicht ohne Wünsche'), 'Leere Schichten müssen kompakt zusammengefasst werden.');
 assert(!ebHtml.includes('>Keine Wünsche</span>'), 'Leere Schichten dürfen den Vorschlag nicht mit einzelnen Tabellenzeilen verlängern.');
 assert(ebHtml.includes('class="flz-planer-capacity flz-planer-capacity--under" title="2 von mindestens 3">&lt;3</span>'));

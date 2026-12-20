@@ -23,7 +23,7 @@ assert(!neutralPreferenceHtml.includes('flz-planer-preference-marker--neutral'),
 assert(!neutralPreferenceHtml.includes('☆'), 'Ein neutraler Chip darf keinen Platzhalterstern anzeigen.');
 assert(neutralPreferenceHtml.includes('flz-planer-chip--editable'), 'Das Overlay muss am gesamten eigenen Chip hängen.');
 assert(neutralPreferenceHtml.includes('tabindex="0" aria-label="Schichtaktionen für Neutral"'), 'Der Chip muss das Hover-Overlay auch per Tastatur öffnen können.');
-assert(neutralPreferenceHtml.includes('class="flz-planer-preference-panel"'), 'Hover und Tastaturfokus benötigen ein kompaktes Auswahlpanel.');
+assert(neutralPreferenceHtml.includes('class="flz-planer-preference-panel flz-buttonset"'), 'Hover und Tastaturfokus benötigen ein kompaktes Auswahlpanel.');
 assert(neutralPreferenceHtml.includes('aria-label="Als Lieblingsschicht markieren"'));
 assert(neutralPreferenceHtml.includes('title="Als Lieblingsschicht markieren"'), 'Der Stern braucht einen sichtbaren Hover-Tooltip.');
 assert(neutralPreferenceHtml.includes('aria-hidden="true">★</span>'));
@@ -81,6 +81,17 @@ const basePlan = {
                     ]
                 }
             ]
+        },
+        {
+            date: '2026-07-02',
+            dayOfMonth: 2,
+            weekday: 4,
+            weekLabel: 'KW 27',
+            note: '',
+            hints: [],
+            slots: [
+                { id: 12, segmentKey: 'early', candidates: [], selfUnavailable: true }
+            ]
         }
     ]
 };
@@ -110,6 +121,8 @@ assert(assistantHtml.includes('Mi<span>1</span>'));
 assert(!assistantHtml.includes('Mi<span>1</span><small>01.07.</small>'), 'Der Tageskopf darf die Tageszahl nicht zusätzlich als Kurzdatum wiederholen.');
 assert(assistantHtml.includes('data-action="add-self" data-slot-id="10"'));
 assert(!assistantHtml.includes('data-action="add-self" data-slot-id="11"'));
+assert(!assistantHtml.includes('data-action="add-self" data-slot-id="12"'), 'Im Urlaub darf kein "+ ich" angeboten werden.');
+assert(assistantHtml.includes('Nicht verfügbar'), 'Ein urlaubsblockierter Slot muss als nicht verfügbar markiert sein.');
 const addSelfButtons = assistantHtml.match(/<button[^>]*data-action="add-self"[^>]*>[^<]*<\/button>/g) || [];
 assert.strictEqual(addSelfButtons.length, 2, 'Die eigene Wunschaktion muss in Desktop- und Mobilprojektion erscheinen.');
 for (const button of addSelfButtons) {
@@ -144,6 +157,7 @@ assert(assistantHtml.includes('class="flz-planer-mobile-notes"'), 'Tages- und pe
 assert.strictEqual((assistantHtml.match(/data-action="add-self" data-slot-id="10"/g) || []).length, 2, 'Die eigene Wunschaktion muss in Desktop- und Mobilprojektion verfügbar sein.');
 
 const weekSpanPlan = JSON.parse(JSON.stringify(basePlan));
+weekSpanPlan.days = [weekSpanPlan.days[0]];
 weekSpanPlan.days.push({
     ...JSON.parse(JSON.stringify(basePlan.days[0])),
     date: '2026-07-02',

@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/bootstrap.php';
+
 $root = dirname(__DIR__, 2);
 $bundleRoot = $root . '/js/shared';
 $violations = [];
 
-foreach (['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
+foreach (['api-client.js', 'app-shell.js', 'components.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', 'LICENSE', 'flz-shared.lock.json'] as $asset) {
     if (!is_file($bundleRoot . '/' . $asset)) {
         $violations[] = 'js/shared/' . $asset . ': app-lokales Kategorie-A-Artefakt fehlt';
     }
@@ -15,14 +17,17 @@ foreach (['api-client.js', 'model.js', 'overlay.js', 'repository.js', 'ui.js', '
 $lockPath = $bundleRoot . '/flz-shared.lock.json';
 if (is_file($lockPath)) {
     $lock = json_decode((string)file_get_contents($lockPath), true, flags: JSON_THROW_ON_ERROR);
+    // Kanonische Quelle fuer Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+    $vendorLock = json_decode((string)file_get_contents($root . '/vendor/flz-shared/flz-shared.lock.json'), true, flags: JSON_THROW_ON_ERROR);
+    $browserLock = $vendorLock['packages']['browser'] ?? [];
     if (($lock['schema'] ?? null) !== 1
         || ($lock['component'] ?? null) !== 'browser'
         || ($lock['app_id'] ?? null) !== 'flzplaner'
         || ($lock['app_namespace'] ?? null) !== 'FlzPlaner'
         || ($lock['browser_global'] ?? null) !== 'window.OCA.FlzPlaner.Shared'
-        || ($lock['packages']['browser']['name'] ?? null) !== '@filzmann/shared-browser'
-        || ($lock['packages']['browser']['version'] ?? null) !== '0.1.0'
-        || !preg_match('/^[a-f0-9]{64}$/', (string)($lock['packages']['browser']['sha256'] ?? ''))
+        || ($lock['packages']['browser']['name'] ?? null) !== ($browserLock['name'] ?? null)
+        || ($lock['packages']['browser']['version'] ?? null) !== ($browserLock['version'] ?? null)
+        || ($lock['packages']['browser']['sha256'] ?? null) !== ($browserLock['sha256'] ?? null)
         || array_keys($lock['packages'] ?? []) !== ['browser']) {
         $violations[] = 'js/shared/flz-shared.lock.json: Browser-Paket, Zielglobal oder Quelldigest ist inkohärent';
     }
@@ -37,9 +42,9 @@ if (is_file($licensePath)) {
     }
 }
 
-$indexTemplate = (string)file_get_contents($root . '/templates/index.php');
+$indexTemplate = flzplaner_template_source($root);
 $adminTemplate = (string)file_get_contents($root . '/templates/admin.php');
-foreach (['api-client', 'model', 'overlay', 'repository', 'ui'] as $asset) {
+foreach (['api-client', 'app-shell', 'components', 'model', 'overlay', 'repository', 'ui'] as $asset) {
     if (!str_contains($indexTemplate, "addScript('flzplaner', 'shared/{$asset}')")) {
         $violations[] = "templates/index.php: shared/{$asset} wird nicht app-lokal geladen";
     }

@@ -64,7 +64,7 @@ Eintrag. Navigation erteilt keine Rechte.
 ## Fach- und Datenmodell
 
 - Assistenzteams, EB-Rolle und Organisationsschlüssel stammen aus der
-  gemeinsamen LocalBase-Organisationsdefinition.
+  gemeinsamen Organisationsdefinition von `flz_organization` (öffentlicher V1-Vertrag).
 - Teambezogene Schichtkonfiguration ist ein FlzPlaner-Fachvertrag und wird
   durch die zuständige EB gepflegt.
 - Eigene Wünsche und fremde Zuweisungen besitzen getrennte serverseitige

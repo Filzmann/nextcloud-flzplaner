@@ -22,7 +22,7 @@
         const vacationGroups = groupVacations(days);
 
         return `
-            <section class="flz-planer-section">
+            <section class="flz-planer-section flz-box">
                 <div class="flz-planer-section-head">
                     <h2>${esc(team.displayName || team.code)} - ${esc(plan.month)}${personalWorkload ? `<span class="flz-planer-personal-month-capacity" aria-label="${translate('flzplaner', 'Monatsauslastung')}">${renderCapacity(personalWorkload.monthCount, personalWorkload.monthlyMin, personalWorkload.monthlyMax)}</span>` : ''}</h2>
                     <div class="flz-planer-plan-meta">
@@ -31,8 +31,8 @@
                     </div>
                 </div>
                 <div class="flz-planer-desktop-plan">
-                    <div class="flz-planer-table-wrap">
-                        <table class="flz-planer-table flz-planer-month-table">
+                    <div class="flz-planer-table-wrap flz-table-wrap">
+                        <table class="flz-planer-table flz-planer-month-table flz-table">
                         <thead>
                             <tr>
                                 <th scope="col" class="flz-planer-week-column"><span class="flz-planer-visually-hidden">${translate('flzplaner', translate('flzplaner', 'Kalenderwoche'))}</span></th>
@@ -197,7 +197,7 @@
         const preference = ['favorite', 'emergency'].includes(candidate.preference) ? candidate.preference : 'neutral';
         const note = candidate.note || '';
         return `<div class="flz-planer-shift-note${note ? '' : ' flz-planer-shift-note--empty'}" data-candidate-note-entry data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}" data-current-preference="${esc(preference)}">
-            ${note ? `<div class="flz-planer-shift-note-display"><p><strong>${esc(displayName)}, ${esc(shiftLabel)}:</strong> ${esc(note)}</p>${editable ? `<div class="flz-planer-shift-note-actions"><button type="button" class="flz-planer-icon-button" aria-label="${translate('flzplaner', 'Anmerkung bearbeiten')}" title="${translate('flzplaner', 'Anmerkung bearbeiten')}" data-action="open-candidate-note-editor" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}">✎</button><button type="button" class="flz-planer-icon-button" aria-label="${translate('flzplaner', 'Anmerkung löschen')}" title="${translate('flzplaner', 'Anmerkung löschen')}" data-action="delete-candidate-note" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}">&times;</button></div>` : ''}</div>` : ''}
+            ${note ? `<div class="flz-planer-shift-note-display"><p><strong>${esc(displayName)}, ${esc(shiftLabel)}:</strong> ${esc(note)}</p>${editable ? `<div class="flz-planer-shift-note-actions"><button type="button" class="flz-icon-btn flz-planer-icon-button icon icon-rename" aria-label="${translate('flzplaner', 'Anmerkung bearbeiten')}" title="${translate('flzplaner', 'Anmerkung bearbeiten')}" data-action="open-candidate-note-editor" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}"></button><button type="button" class="flz-icon-btn flz-icon-btn--danger flz-planer-icon-button icon icon-delete" aria-label="${translate('flzplaner', 'Anmerkung löschen')}" title="${translate('flzplaner', 'Anmerkung löschen')}" data-action="delete-candidate-note" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}"></button></div>` : ''}</div>` : ''}
             ${editable ? `<div class="flz-planer-shift-note-editor" hidden><label>${translate('flzplaner', 'Anmerkung')} <textarea maxlength="500" rows="2" data-candidate-note>${esc(note)}</textarea></label><div><button type="button" class="flz-planer-small" data-action="save-candidate-note" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}">${translate('flzplaner', 'Speichern')}</button><button type="button" class="flz-planer-small" data-action="close-candidate-note-editor" data-slot-id="${esc(slotId)}" data-target-uid="${esc(candidate.uid)}">${translate('flzplaner', 'Abbrechen')}</button></div></div>` : ''}
         </div>`;
     }
@@ -231,7 +231,7 @@
                     ${candidates.map(candidate => renderCandidateChip(candidate, canCoordinate, slot.id, mutable)).join('')}
                 </div>
                 ${renderFixedConflict(slot, candidates, canCoordinate, mutable)}
-                <div class="flz-planer-cell-actions">
+                <div class="flz-planer-cell-actions flz-buttonset">
                     ${selfAction}
                     ${slot.selfUnavailable && !canCoordinate ? `<span class="flz-planer-badge">${translate('flzplaner', 'Nicht verfügbar')}</span>` : ''}
                     ${canCoordinate && mutable ? renderAssignmentControl(slot, team, candidates, surface) : ''}

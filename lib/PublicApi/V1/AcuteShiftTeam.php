@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /** Read-only Teamprojektion für Akutschicht-Consumer. */
 final class AcuteShiftTeam {
-    public const CONTRACT_VERSION = '1.0';
+    public const CONTRACT_VERSION = Contract::VERSION;
 
     /** @param list<array{key:string,label:string,startsAt:string,endsAt:string}> $shiftTemplates
      *  @param list<array{uid:string,displayName:string}> $assistants
