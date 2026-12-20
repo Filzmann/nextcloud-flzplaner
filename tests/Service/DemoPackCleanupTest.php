@@ -65,16 +65,23 @@ namespace OCA\FlzPlaner\Service {
         class TeamSettingsService {
             /** @var array<string, array> */
             public array $saved = [];
+            /** @var array<string, string> */
+            public array $bureauKeys = [];
             /** @var list<string> */
             public array $deleted = [];
             public function save(string $teamCode, string $displayName, array $config): array {
                 $this->saved[$teamCode] = ['displayName' => $displayName, 'config' => $config];
                 return ['teamCode' => $teamCode];
             }
+            public function saveBureauKey(string $teamCode, string $bureauKey): array {
+                $this->bureauKeys[$teamCode] = $bureauKey;
+                return ['teamCode' => $teamCode, 'bureauKey' => $bureauKey];
+            }
             public function delete(string $teamCode): bool {
                 $this->deleted[] = $teamCode;
                 $existed = isset($this->saved[$teamCode]);
                 unset($this->saved[$teamCode]);
+                unset($this->bureauKeys[$teamCode]);
                 return $existed;
             }
         }
@@ -219,6 +226,14 @@ namespace {
             throw new RuntimeException("Teameinstellungen fuer Team {$teamCode} fehlen nach der Installation.");
         }
     }
+    // Regression: install() muss jedem Demoteam ein Büro aus der Organisationsdefinition zuordnen
+    // (Default-Definition: A->northeast, B->west, C->south), damit Bereichsansichten befüllt sind.
+    if (($installed['bureaux'] ?? null) !== ['A' => 'northeast', 'B' => 'west', 'C' => 'south']) {
+        throw new RuntimeException('install() muss die Bürozuordnungen A->northeast, B->west, C->south melden.');
+    }
+    if ($settings->bureauKeys !== ['A' => 'northeast', 'B' => 'west', 'C' => 'south']) {
+        throw new RuntimeException('install() muss jedem Demoteam ein Büro aus der Organisationsdefinition persistieren: ' . json_encode($settings->bureauKeys));
+    }
     if (!$pack->isActive()) {
         throw new RuntimeException('Nach install() muss der Demo-Content aktiv gemeldet werden.');
     }
@@ -240,6 +255,9 @@ namespace {
     }
     if (($cleaned['teams'] ?? []) !== ['A', 'B', 'C'] || $settings->deleted !== ['A', 'B', 'C']) {
         throw new RuntimeException('cleanup() muss die app-eigenen Demoteam-Einstellungen entfernen.');
+    }
+    if ($settings->bureauKeys !== []) {
+        throw new RuntimeException('cleanup() muss die Bürozuordnungen der Demoteams mit entfernen.');
     }
     if ($pack->isActive()) {
         throw new RuntimeException('Nach cleanup() darf der Demo-Content nicht mehr aktiv gemeldet werden.');

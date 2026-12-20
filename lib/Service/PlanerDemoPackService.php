@@ -33,7 +33,7 @@ final class PlanerDemoPackService implements DemoContentPackInterface {
         return self::PACK_ID;
     }
 
-    /** @return array{accounts:array,teams:list<string>} */
+    /** @return array{accounts:array,teams:list<string>,bureaux:array<string,string>} */
     public function install(): array {
         $definition = $this->organization?->definitionOrDefaults() ?? PlanerOrganizationDefinition::defaults();
         $teamCodes = self::TEAM_CODES;
@@ -57,11 +57,20 @@ final class PlanerDemoPackService implements DemoContentPackInterface {
         }
 
         $accounts = $this->accounts->provision(self::PACK_ID, $fixtures);
-        foreach ($teamCodes as $teamCode) {
+        // Jedem Demoteam ein Büro aus der Organisationsdefinition zuordnen, damit
+        // bereichsbezogene Ansichten (z. B. flz_akut) nach dem Seed befüllt sind.
+        $areaKeys = array_keys($definition->areas());
+        $bureaux = [];
+        foreach ($teamCodes as $index => $teamCode) {
             $this->settings->save($teamCode, "Team {$teamCode}", $this->shiftConfig->defaults());
+            if ($areaKeys !== []) {
+                $bureauKey = $areaKeys[$index % count($areaKeys)];
+                $this->settings->saveBureauKey($teamCode, $bureauKey);
+                $bureaux[$teamCode] = $bureauKey;
+            }
         }
         $this->setActive(true);
-        return ['accounts' => $accounts, 'teams' => $teamCodes];
+        return ['accounts' => $accounts, 'teams' => $teamCodes, 'bureaux' => $bureaux];
     }
 
     /**
