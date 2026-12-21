@@ -13,6 +13,8 @@ use OCA\FlzPlaner\Privacy\PlanerProcessingMetadataProviderListener;
 use OCA\FlzPlaner\Privacy\PlanerPrivacyProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
+use OCA\FlzPlaner\Service\DpaDMarkService;
+use OCA\FlzPlaner\Service\DpaOfferLogger;
 use OCA\FlzPlaner\Service\PlanerTemporaryAdminAccessManagerPolicy;
 use OCA\FlzPlaner\Permission\NextcloudPlanerPermissionSource;
 use OCA\FlzPlaner\PublicApi\V1\PlannedShiftQueryEvent;
@@ -76,6 +78,9 @@ class Application extends App implements IBootstrap {
         $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, PlanerTemporaryAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
+        // DPA-Angebots-Logging (Merkmal „D“): fail-closed Consumer des flz_dpa-V1-Vertrags dpa-d-marked.
+        $context->registerService(DpaDMarkService::class, static fn($c): DpaDMarkService => new DpaDMarkService($c->get(\OCP\App\IAppManager::class), $c->get(\OCP\IServerContainer::class)));
+        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkService::class), $c->get(\OCA\FlzPlaner\Store\ShiftPlanStore::class)));
     }
 
     public function boot(IBootContext $context): void {

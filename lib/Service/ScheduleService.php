@@ -25,7 +25,8 @@ class ScheduleService {
         private PlanningHintService $planningHints,
         private WorkloadPreferenceService $workloadPreferences,
         private FixedShiftService $fixedShifts,
-        private ?RoomBookingGateway $rooms = null
+        private ?RoomBookingGateway $rooms = null,
+        private ?DpaOfferLogger $dpaLogger = null
     ) {
     }
 
@@ -147,6 +148,11 @@ class ScheduleService {
             $this->store->addCandidate($slot->id, $targetUid, $currentUid);
         });
 
+        // DPA: fremde EB-Zuweisung an eine D-markierte AS mitloggen (fail-closed im Logger).
+        if ($targetUid !== $currentUid && $this->dpaLogger !== null) {
+            $this->dpaLogger->logAssignment($slotId, $targetUid, $currentUid);
+        }
+
         return $roomBooking;
     }
 
@@ -193,6 +199,11 @@ class ScheduleService {
             }
             $this->store->removeCandidate($slot->id, $targetUid);
         });
+
+        // DPA: Absage einer fremden Zuweisung an eine D-markierte AS mitloggen.
+        if ($targetUid !== $currentUid && $this->dpaLogger !== null) {
+            $this->dpaLogger->logDecline($slotId, $targetUid, $currentUid);
+        }
     }
 
     public function reportFixedConflict(Team $team, string $month, int $slotId, string $currentUid): void {
