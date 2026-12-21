@@ -111,6 +111,25 @@ class ShiftPlanStore {
         $this->repository->removeCandidate($slotId, $assistantUid);
     }
 
+    /**
+     * DPA-Angebots-Log (Merkmal „D“): Eintrag in flz_planer_dpa_log.
+     *
+     * @param array{slot_id: int, assistant_uid: string, kind: string, channel: ?string, outcome: ?string, actor_uid: string, occurred_at: string, created_at: string} $row
+     */
+    public function addDpaLog(array $row): void {
+        $this->repository->addDpaLog($row);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listDpaLogForSlot(int $slotId): array {
+        return $this->repository->listDpaLogForSlot($slotId);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listDpaLogForAssistant(string $assistantUid): array {
+        return $this->repository->listDpaLogForAssistant($assistantUid);
+    }
+
     public function markFixedCandidateDeleted(int $slotId, string $assistantUid): bool {
         return $this->repository->markFixedCandidateDeleted($slotId, $assistantUid);
     }

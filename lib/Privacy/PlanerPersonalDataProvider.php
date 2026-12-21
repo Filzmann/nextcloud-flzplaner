@@ -48,6 +48,7 @@ final class PlanerPersonalDataProvider implements PersonalDataProvider {
         foreach ($data['workloadLimits'] ?? [] as $row) $items[] = $this->workloadLimitItem($row);
         foreach ($data['regularShifts'] ?? [] as $row) $items[] = $this->regularShiftItem($row);
         foreach ($data['fixedConflicts'] ?? [] as $row) $items[] = $this->fixedConflictItem($row);
+        foreach ($data['dpaLog'] ?? [] as $row) $items[] = $this->dpaLogItem($row);
         $complete = count($items) <= $limit;
         $items = array_slice($items, 0, $limit);
         if ($items === []) return new PersonalDataPage('not_applicable');
@@ -193,6 +194,13 @@ final class PlanerPersonalDataProvider implements PersonalDataProvider {
         return $this->entry('fixed_shift_conflict',$this->t('Festschichtkonflikt'),$this->t('Status ').(string)$row['status'],'fixed-conflict:'.(string)$row['id'],[
             $this->t('Status')=>(string)$row['status'],$this->t('Weitergegeben am')=>$this->shortDateTime($row['reported_at']??''),$this->t('Gelöst am')=>empty($row['resolved_at'])?$this->t('Noch nicht gelöst'):$this->shortDateTime($row['resolved_at']),
         ],$this->t('Weitergabe und Auflösung einer mehrfach fest belegten Schicht'),$this->t('Kennungen anderer beteiligter Personen werden nicht ausgegeben.'));
+    }
+
+    private function dpaLogItem(array $row): PersonalDataEntry {
+        $outcome = (string)($row['outcome'] ?? '');
+        return $this->entry('dpa_offer_log',$this->t('DPA-Angebotsdokumentation'),$this->t('Ereignis ').(string)$row['kind'].($outcome !== '' ? $this->t(', Ergebnis ') . $outcome : ''),'dpa-log:'.(string)$row['id'],[
+            $this->t('Slot')=>(string)$row['slot_id'],$this->t('Ereignis')=>(string)$row['kind'],$this->t('Kanal')=>(string)($row['channel'] ?? ''),$this->t('Ergebnis')=>$outcome !== '' ? $outcome : $this->t('Keines'),$this->t('Zeitpunkt')=>$this->shortDateTime($row['occurred_at'] ?? ''),
+        ],$this->t('Dokumentation einer Zuweisung oder Absage an eine D-markierte Assistenz (DPA)'),$this->t('Kennungen anderer beteiligter Personen werden nicht ausgegeben.'));
     }
 
     private function entry(string $categoryId, string $categoryLabel, string $summary, string $reference, array $attributes, string $purpose, ?string $thirdPartyNotice): PersonalDataEntry {

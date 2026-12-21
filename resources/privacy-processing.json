@@ -257,6 +257,27 @@
         "Assistenz Dienstplanung",
         "App-eigene Tabelle flz_planer_admin_access"
       ]
+    },
+    {
+      "processing_id": "planer_dpa_offer_log",
+      "name": "DPA-Angebotsdokumentation (D-Markierung)",
+      "controller": {"component": "Assistenzplanung", "business_owner": "Datenschutzbeauftragter des Kunden"},
+      "data_categories": ["Nextcloud-UID der D-markierten Assistenz", "Slot-ID", "Ereignisart (Zuweisung/Absage), Kanal, Ergebnis, Zeitpunkt", "Bearbeiter-UID (EB)", "Kapazitäts-Korrelation (within/partial/outside/unknown) gegen die deklarierten Arbeitskapazitäten der Assistenz", "Deklarierte Absicherung in Hundertstel Stunden (aus dem DPA-Fall, nullable)"],
+      "data_subjects": ["D-markierte Assistenzpersonen (DPA-AS)"],
+      "purposes": ["Lückenlose Dokumentation jeder fremden EB-Zuweisung und Absage an D-markierte DPA-AS gemäß DPA-Vereinbarung"],
+      "access_roles": ["Zuständige Einsatzbegleitungen des Teams", "Datenschutzbeauftragte des Kunden für die D-Markierung und die zentrale Dokumentation in flz_dpa"],
+      "recipients": [{"category": "Keine externe Weitergabe des Angebotslogs", "allowed_disclosures": ["Keine Weitergabe des Angebotslogs; das Log verbleibt in flzplaner"], "conditions": ["flz_dpa liest ausschließlich die D-Markierungsliste über den öffentlichen dpa-d-marked-V1-Vertrag, niemals das Angebotslog."]}],
+      "data_sources": ["App-eigene Tabelle flz_planer_dpa_log", "Öffentlicher flz_dpa-V1-Vertrag dpa-d-marked (read-only, Markierungsliste + deklarierte Absicherung)", "Öffentlicher flz_kapazitaet-V1-Vertrag (CapacityQueryEvent, read-only, nur Kapazitätsmeldungen des Zeitraums)"],
+      "legal_basis": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "Zuweisungs- und Absageereignisse D-markierter Assistenzpersonen", "planned_processing": "DPA-Angebotsdokumentation", "missing_decision": "Kundenlokale Rechtsgrundlage der DPA-Angebotsdokumentation", "reason": "Diese Entscheidung ist nicht technisch ableitbar.", "technical_impact": "Keine konkrete Rechtsgrundlage wird behauptet; es werden ausschließlich Ereignisart, Kanal, Ergebnis und Zeitpunkte gespeichert, keine Bemerkungsinhalte.", "privacy_preserving_alternative": "Dokumentation auf Ereignisart und Zeitpunkt ohne Bearbeiter-UID.", "responsible_party": "kundenlokal zu dokumentieren", "blocking": false},
+      "retention": {"policy_id": "planer_dpa_offer_log_retention", "trigger": "Löschung des zugehörigen Planmonats bzw. Slots", "duration_or_deadline": "Gemeinsam mit den Planungsdaten des betroffenen Monats; keine darüber hinausgehende Aufbewahrung", "action": "delete", "conditions_or_holds": ["Das Angebotslog wird mit den Planungsdaten des Monats vollständig gelöscht.", "Es gibt keinen fachlichen Sperrgrund und keinen anonymisierten Restbestand."]},
+      "logging": {"audit_requirements": ["Zuweisungs- und Absageeinträge app-lokal bis zur Monatslöschung nachvollziehbar halten"], "personal_data_policy": "Keine Bemerkungs- oder Notizinhalte in technische Logs übernehmen."},
+      "backup": {"relevance": {"status": "PRIVACY-DECISION-REQUIRED", "affected_data": "DPA-Angebotslog in der Nextcloud-Datenbank", "planned_processing": "Betriebliche Sicherung und Wiederherstellung", "missing_decision": "Backupdauer und Löschwiederanlauf nach Restore", "reason": "Die App kennt den externen Sicherungsbetrieb nicht.", "technical_impact": "Keine separate App-Sicherung.", "privacy_preserving_alternative": "Keine zusätzlichen Exportkopien erzeugen.", "responsible_party": "kundenlokaler IT-Betrieb", "blocking": false}, "restore_handling": "Wie Planungsdaten: Nach Restore wird die Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis neu bewertet; abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant."},
+      "exports_and_reports": {"article_15_relevance": "Eigene DPA-Zuweisungs- und Absageereignisse werden subjectgebunden über den app-eigenen PersonalDataProvider ausgegeben.", "other_outputs": ["Keine gesonderten Exporte des Angebotslogs"], "minimization": "Keine Bemerkungsinhalte im Angebotslog."},
+      "data_subject_rights": {"article_15": "App-eigener PersonalDataProvider projiziert eigene Angebotsereignisse (flz_planer_dpa_log).", "rectification": "Manuelle Ergänzung erfolgt zentral in flz_dpa durch die EB, nicht durch nachträgliche Änderung der Logeinträge.", "restriction": "Nicht einschlägig: kein Sperrgrund vorgesehen.", "erasure_or_anonymization": "Vollständige Löschung mit den Planungsdaten des Monats."},
+      "international_transfers": "Die App übermittelt selbst keine Daten an Drittländer.",
+      "automated_decisions": "Die D-Markierung ist eine dokumentierte Feststellung des Kunden; Zuweisungs- und Absageeinträge werden regelbasiert mitgeloggt, Entscheidungen erfolgen durch Personen.",
+      "special_safeguards": ["Deny-by-default bei fehlendem, deaktiviertem oder inkompatiblem flz_dpa-Provider: ohne dpa-d-marked-V1-Vertrag wird nichts geloggt", "Schreiben ausschließlich für D-markierte UIDs und nur bei fremder EB-Zuweisung bzw. Absage, serverseitig geprüft", "Keine Bemerkungs- oder Notizinhalte, nur Ereignisart, Kanal und Ergebnis", "Kapazitäts-Check fail-closed: ohne flz_kapazitaet-V1-Vertrag wird unknown geloggt"],
+      "systems": ["Nextcloud", "Assistenzplanung", "flz_dpa V1 (dpa-d-marked)"]
     }
   ]
 }
