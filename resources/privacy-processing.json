@@ -62,6 +62,15 @@
             "Subject wird serverseitig aus der authentifizierten Sitzung gebunden",
             "Drittpersonenkennungen und freie Drittpersonenangaben werden redigiert"
           ]
+        },
+        {
+          "category": "flz_kapazitaet (geplante Belastung, öffentlicher planned-load-V1-Vertrag)",
+          "allowed_disclosures": [
+            "Pro eigener UID und Abfragezeitraum nur die reinen Zuweisungszeiträume (Datum, Start, Ende) aktiver Slots als Summe in Hundertstel Stunden — zur Kürzung der DPA-Absicherung um bereits geplante Stunden; keine Team-, Notiz- oder Kandidatenstatus-Inhalte"
+          ],
+          "conditions": [
+            "Nur bei installierter flz_kapazitaet (fail-closed ohne Provider); die Meldung erfolgt synchron auf deren Event und wird nicht persistiert"
+          ]
         }
       ],
       "data_sources": [
