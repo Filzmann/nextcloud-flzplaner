@@ -8,6 +8,11 @@ namespace OCP\App {
 
 namespace OCP {
     if (!interface_exists(IServerContainer::class)) { interface IServerContainer { public function get(string $class); } }
+    if (!interface_exists(IConfig::class)) { interface IConfig { public function getSystemValueString(string $key, string $default = ''); } }
+}
+
+namespace OCP\EventDispatcher {
+    if (!interface_exists(IEventDispatcher::class)) { interface IEventDispatcher { public function dispatchTyped(object $event): void; } }
 }
 
 namespace {
@@ -16,8 +21,11 @@ namespace {
     use OCA\FlzPlaner\Model\ShiftCandidate;
     use OCA\FlzPlaner\Model\ShiftSlot;
     use OCA\FlzPlaner\Model\Team;
+    use OCA\FlzPlaner\Service\DpaCapacityCheckService;
     use OCA\FlzPlaner\Service\DpaDMarkService;
     use OCA\FlzPlaner\Service\DpaOfferLogger;
+    use OCA\FlzKapazitaet\PublicApi\V1\CapacityInterval;
+    use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
     use OCA\FlzPlaner\Service\FixedShiftService;
     use OCA\FlzPlaner\Service\PlanerPermissionPolicy;
     use OCA\FlzPlaner\Service\PlanningHintService;
@@ -91,17 +99,30 @@ namespace {
             public function isEnabledForUser($appId, $user = null) { return $this->enabled && $appId === 'flz_dpa'; }
         };
     };
-    $container = static function (array $uids): IServerContainer {
-        return new class($uids) implements IServerContainer {
-            public function __construct(private array $uids) {}
+    $container = static function (array $uids, array $capacities = []): IServerContainer {
+        return new class($uids, $capacities) implements IServerContainer {
+            public function __construct(private array $uids, private array $capacities) {}
             public function get(string $class) {
                 if ($class !== DpaDMarkProvider::class) throw new RuntimeException('Unbekannte Klasse: ' . $class);
-                return new DpaDMarkProvider(['contract' => 'dpa-d-marked', 'version' => '1.0', 'uids' => $this->uids]);
+                return new DpaDMarkProvider(['contract' => 'dpa-d-marked', 'version' => '1.0', 'uids' => $this->uids, 'capacities' => $this->capacities]);
             }
         };
     };
-    $logger = static fn (bool $enabled, array $uids, ShiftPlanStore $store): DpaOfferLogger =>
-        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids)), $store);
+    $config = new class implements \OCP\IConfig {
+        public function getSystemValueString(string $key, string $default = ''): string { return $key === 'timezone' ? 'UTC' : $default; }
+    };
+    $dispatcher = static function (array $intervals): \OCP\EventDispatcher\IEventDispatcher {
+        return new class($intervals) implements \OCP\EventDispatcher\IEventDispatcher {
+            public function __construct(private array $intervals) {}
+            public function dispatchTyped(object $event): void {
+                if ($event instanceof CapacityQueryEvent) {
+                    foreach ($this->intervals as $interval) $event->add($interval);
+                }
+            }
+        };
+    };
+    $logger = static fn (bool $enabled, array $uids, ShiftPlanStore $store, array $intervals = [], array $capacities = []): DpaOfferLogger =>
+        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids, $capacities)), $store, new DpaCapacityCheckService($dispatcher($intervals), $config));
 
     $assistants = [
         ['uid' => 'as-d', 'displayName' => 'D Assistenz', 'isEb' => false, 'canReceiveShifts' => true],
@@ -117,7 +138,7 @@ namespace {
 
     // Allow: fremde EB-Zuweisung und Absage an D-markierte AS werden geloggt.
     $store = new DpaFakeStore();
-    $service = $build($store, $logger(true, ['as-d'], $store));
+    $service = $build($store, $logger(true, ['as-d'], $store, [new CapacityInterval('as-d', '2026-07-01')], ['as-d' => 4000]));
     $service->addCandidate($ebTeam, '2026-07', 9, 'as-d', 'test-eb');
     $service->addCandidate($ebTeam, '2026-07', 9, 'as-other', 'test-eb');
     $service->addCandidate($ebTeam, '2026-07', 9, 'as-d', 'as-d'); // eigene Zuweisung: kein Log
@@ -130,6 +151,9 @@ namespace {
     $assertSame('as-d', $log[0]['assistant_uid'], 'Die AS muss im Log stehen.');
     $assertSame('test-eb', $log[0]['actor_uid'], 'Die EB muss als Bearbeiter im Log stehen.');
     $assertSame('declined', $log[1]['outcome'], 'Absage muss als declined mitgeloggt werden.');
+    $assertSame('within', $log[0]['capacity_check'], 'Zuweisung innerhalb der deklarierten Arbeitskapazität muss als within geloggt werden.');
+    $assertSame(4000, $log[0]['capacity_hundredths'], 'Die deklarierte Absicherung muss im Log stehen.');
+    $assertSame('within', $log[1]['capacity_check'], 'Auch die Absage muss den Kapazitäts-Check führen.');
     $assertSame(2, count($store->listDpaLogForAssistant('as-d')), 'Pro-AS-Abfrage muss beide Einträge liefern.');
     $assertSame([], $store->listDpaLogForAssistant('as-other'), 'Nicht markierte AS darf keine Einträge haben.');
 
@@ -141,6 +165,13 @@ namespace {
     $assertSame([], $storeOff->dpaLog, 'Ohne flz_dpa darf nichts geloggt werden.');
     $assertSame(1, count($storeOff->added), 'Die Planung muss ohne flz_dpa normal funktionieren.');
     $assertSame(1, count($storeOff->removed), 'Die Absage muss ohne flz_dpa normal funktionieren.');
+
+    // Kapazitäts-Korrelation: keine Kapazitätsmeldung überlappt => outside.
+    $storeOut = new DpaFakeStore();
+    $serviceOut = $build($storeOut, $logger(true, ['as-d'], $storeOut, []));
+    $serviceOut->addCandidate($ebTeam, '2026-07', 9, 'as-d', 'test-eb');
+    $logOut = $storeOut->listDpaLogForSlot(9);
+    $assertSame('outside', $logOut[0]['capacity_check'] ?? null, 'Ohne überlappende Kapazitätsmeldung muss outside geloggt werden.');
 
     // Ohne Logger (null) bleibt der Service unverändert funktionsfähig.
     $storeNull = new DpaFakeStore();

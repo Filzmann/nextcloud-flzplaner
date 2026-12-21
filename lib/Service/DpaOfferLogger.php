@@ -18,28 +18,31 @@ final class DpaOfferLogger
     public function __construct(
         private readonly DpaDMarkService $dMark,
         private readonly ShiftPlanStore $store,
+        private readonly DpaCapacityCheckService $capacityCheck,
     )
     {
     }
 
     /** Fremde EB-Zuweisung eines Slots an eine Assistenz. */
-    public function logAssignment(int $slotId, string $assistantUid, string $actorUid): void
+    public function logAssignment(int $slotId, string $assistantUid, string $actorUid, string $startsAt, string $endsAt): void
     {
-        $this->log($slotId, $assistantUid, 'offer', 'planer', null, $actorUid);
+        $this->log($slotId, $assistantUid, 'offer', 'planer', null, $actorUid, $startsAt, $endsAt);
     }
 
     /** Absage/Entfernung einer fremden Zuweisung durch die EB. */
-    public function logDecline(int $slotId, string $assistantUid, string $actorUid): void
+    public function logDecline(int $slotId, string $assistantUid, string $actorUid, string $startsAt, string $endsAt): void
     {
-        $this->log($slotId, $assistantUid, 'offer', 'planer', 'declined', $actorUid);
+        $this->log($slotId, $assistantUid, 'offer', 'planer', 'declined', $actorUid, $startsAt, $endsAt);
     }
 
-    private function log(int $slotId, string $assistantUid, string $kind, ?string $channel, ?string $outcome, string $actorUid): void
+    private function log(int $slotId, string $assistantUid, string $kind, ?string $channel, ?string $outcome, string $actorUid, string $startsAt, string $endsAt): void
     {
         if (!$this->dMark->isDMarked($assistantUid))
         {
             return;
         }
+        // Korrelation mit den deklarierten Arbeitskapazitäten (flz_kapazitaet V1, fail-closed).
+        $capacityCheck = $this->capacityCheck->check($assistantUid, new DateTimeImmutable($startsAt), new DateTimeImmutable($endsAt));
         $now = new DateTimeImmutable();
         $this->store->addDpaLog([
             'slot_id' => $slotId,
@@ -50,6 +53,8 @@ final class DpaOfferLogger
             'actor_uid' => $actorUid,
             'occurred_at' => $now->format(DATE_ATOM),
             'created_at' => $now->format(DATE_ATOM),
+            'capacity_check' => $capacityCheck,
+            'capacity_hundredths' => $this->dMark->capacityFor($assistantUid),
         ]);
     }
 }

@@ -82,7 +82,7 @@ class ShiftPlanRepository {
             ))->orderBy('reported_at','ASC')->setMaxResults($limit);
 
         $dpaLogQuery = $this->db->getQueryBuilder();
-        $dpaLogQuery->select('id','slot_id','assistant_uid','kind','channel','outcome','actor_uid','occurred_at','created_at')->from('flz_planer_dpa_log')
+        $dpaLogQuery->select('id','slot_id','assistant_uid','kind','channel','outcome','actor_uid','occurred_at','created_at','capacity_check','capacity_hundredths')->from('flz_planer_dpa_log')
             ->where($dpaLogQuery->expr()->orX(
                 $dpaLogQuery->expr()->eq('assistant_uid',$dpaLogQuery->createNamedParameter($uid)),
                 $dpaLogQuery->expr()->eq('actor_uid',$dpaLogQuery->createNamedParameter($uid)),
@@ -290,6 +290,8 @@ class ShiftPlanRepository {
                 'actor_uid' => $qb->createNamedParameter((string)$row['actor_uid']),
                 'occurred_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['occurred_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
                 'created_at' => $qb->createNamedParameter(new DateTimeImmutable((string)$row['created_at']), IQueryBuilder::PARAM_DATETIME_IMMUTABLE),
+                'capacity_check' => $qb->createNamedParameter(isset($row['capacity_check']) ? (string)$row['capacity_check'] : null),
+                'capacity_hundredths' => $qb->createNamedParameter(isset($row['capacity_hundredths']) ? (int)$row['capacity_hundredths'] : null, IQueryBuilder::PARAM_INT),
             ]);
         $qb->executeStatement();
     }
@@ -297,7 +299,7 @@ class ShiftPlanRepository {
     /** @return list<array<string, mixed>> */
     public function listDpaLogForSlot(int $slotId): array {
         $qb = $this->db->getQueryBuilder();
-        return $qb->select('id', 'slot_id', 'assistant_uid', 'kind', 'channel', 'outcome', 'actor_uid', 'occurred_at', 'created_at')
+        return $qb->select('id', 'slot_id', 'assistant_uid', 'kind', 'channel', 'outcome', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
             ->from('flz_planer_dpa_log')
             ->where($qb->expr()->eq('slot_id', $qb->createNamedParameter($slotId, IQueryBuilder::PARAM_INT)))
             ->orderBy('occurred_at', 'ASC')
@@ -308,7 +310,7 @@ class ShiftPlanRepository {
     /** @return list<array<string, mixed>> */
     public function listDpaLogForAssistant(string $assistantUid): array {
         $qb = $this->db->getQueryBuilder();
-        return $qb->select('id', 'slot_id', 'assistant_uid', 'kind', 'channel', 'outcome', 'actor_uid', 'occurred_at', 'created_at')
+        return $qb->select('id', 'slot_id', 'assistant_uid', 'kind', 'channel', 'outcome', 'actor_uid', 'occurred_at', 'created_at', 'capacity_check', 'capacity_hundredths')
             ->from('flz_planer_dpa_log')
             ->where($qb->expr()->eq('assistant_uid', $qb->createNamedParameter($assistantUid)))
             ->orderBy('occurred_at', 'ASC')

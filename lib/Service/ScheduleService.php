@@ -150,7 +150,7 @@ class ScheduleService {
 
         // DPA: fremde EB-Zuweisung an eine D-markierte AS mitloggen (fail-closed im Logger).
         if ($targetUid !== $currentUid && $this->dpaLogger !== null) {
-            $this->dpaLogger->logAssignment($slotId, $targetUid, $currentUid);
+            $this->dpaLogger->logAssignment($slotId, $targetUid, $currentUid, $requestedSlot->workDate . ' ' . $requestedSlot->startsAt, $requestedSlot->workDate . ' ' . $requestedSlot->endsAt);
         }
 
         return $roomBooking;
@@ -202,7 +202,8 @@ class ScheduleService {
 
         // DPA: Absage einer fremden Zuweisung an eine D-markierte AS mitloggen.
         if ($targetUid !== $currentUid && $this->dpaLogger !== null) {
-            $this->dpaLogger->logDecline($slotId, $targetUid, $currentUid);
+            $slot = $this->requireSlot($slotId, $team->code, $month);
+            $this->dpaLogger->logDecline($slotId, $targetUid, $currentUid, $slot->workDate . ' ' . $slot->startsAt, $slot->workDate . ' ' . $slot->endsAt);
         }
     }
 

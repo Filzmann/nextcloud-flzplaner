@@ -54,6 +54,10 @@ namespace {
     $assertSame(false, $service->isDMarked('mallory'), 'Unmarkierte UID darf nicht als D-markiert gelten.');
     $assertSame(false, $service->isDMarked(''), 'Leere UID darf nicht als D-markiert gelten.');
     $assertSame(false, $service->isDMarked('  '), 'Leerzeichen-UID darf nicht als D-markiert gelten.');
+    $assertSame(null, $service->capacityFor('alice'), 'Ohne capacities-Feld muss capacityFor null liefern (abwärts kompatibel).');
+    $withCap = new DpaDMarkService($appManager(true), $container(new DpaDMarkProvider(['contract' => 'dpa-d-marked', 'version' => '1.0', 'uids' => ['alice'], 'capacities' => ['alice' => 4000]])));
+    $assertSame(4000, $withCap->capacityFor('alice'), 'capacityFor muss die deklarierte Absicherung in Hundertstel-Stunden liefern.');
+    $assertSame(null, $withCap->capacityFor('bob'), 'Unbekannte UID muss null liefern.');
 
     // Fail-closed: App deaktiviert.
     $off = new DpaDMarkService($appManager(false), $container(new DpaDMarkProvider($payload(['alice']))));

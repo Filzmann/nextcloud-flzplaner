@@ -13,6 +13,7 @@ spl_autoload_register(static function (string $class) use ($workspaceRoot, $appR
         'OCA\\FlzRooms\\' => (is_dir($workspaceRoot . '/flzroom/lib') ? $workspaceRoot . '/flzroom/lib' : $workspaceRoot . '/flzrooms/lib') . '/',
         'OCA\\FlzDataProtection\\' => $appRoot . '/tests/stubs/FlzDataProtection/',
         'OCA\\FlzDpa\\PublicApi\\V1\\' => $appRoot . '/tests/stubs/FlzDpa/PublicApi/V1/',
+        'OCA\\FlzKapazitaet\\PublicApi\\V1\\' => $appRoot . '/tests/stubs/FlzKapazitaet/PublicApi/V1/',
         'OCA\\FlzPlaner\\' => $appRoot . '/lib/',
     ];
 

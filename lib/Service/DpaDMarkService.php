@@ -31,31 +31,8 @@ final class DpaDMarkService
      */
     public function dMarkedUids(): array
     {
-        if (!$this->appManager->isEnabledForUser('flz_dpa'))
-        {
-            return [];
-        }
-        if (!class_exists($this->contractClass) || !class_exists($this->providerClass))
-        {
-            return [];
-        }
-        if (!($this->contractClass)::supports('1.0'))
-        {
-            return [];
-        }
-        try
-        {
-            $provider = $this->container->get($this->providerClass);
-            $payload = $provider->dMarkedUids();
-        }
-        catch (Throwable)
-        {
-            return [];
-        }
-        if (!is_array($payload)
-            || ($payload['contract'] ?? null) !== 'dpa-d-marked'
-            || ($payload['version'] ?? null) !== '1.0'
-            || !isset($payload['uids']) || !is_array($payload['uids']))
+        $payload = $this->payload();
+        if ($payload === null)
         {
             return [];
         }
@@ -70,6 +47,63 @@ final class DpaDMarkService
         $uids = array_values(array_unique($uids));
         sort($uids, SORT_STRING);
         return $uids;
+    }
+
+    /**
+     * Deklarierte Absicherung (Hundertstel Stunden) der D-markierten AS;
+     * null, wenn keine Absicherung erfasst oder der Vertrag kein
+     * capacities-Feld liefert (abwärts kompatibel).
+     */
+    public function capacityFor(string $uid): ?int
+    {
+        $payload = $this->payload();
+        if ($payload === null)
+        {
+            return null;
+        }
+        $capacities = $payload['capacities'] ?? null;
+        if (!is_array($capacities))
+        {
+            return null;
+        }
+        $uid = trim($uid);
+        return isset($capacities[$uid]) && is_int($capacities[$uid]) ? $capacities[$uid] : null;
+    }
+
+    /**
+     * @return array{contract:string,version:string,uids:list<string>,capacities?:array<string,?int>}|null
+     */
+    private function payload(): ?array
+    {
+        if (!$this->appManager->isEnabledForUser('flz_dpa'))
+        {
+            return null;
+        }
+        if (!class_exists($this->contractClass) || !class_exists($this->providerClass))
+        {
+            return null;
+        }
+        if (!($this->contractClass)::supports('1.0'))
+        {
+            return null;
+        }
+        try
+        {
+            $provider = $this->container->get($this->providerClass);
+            $payload = $provider->dMarkedUids();
+        }
+        catch (Throwable)
+        {
+            return null;
+        }
+        if (!is_array($payload)
+            || ($payload['contract'] ?? null) !== 'dpa-d-marked'
+            || ($payload['version'] ?? null) !== '1.0'
+            || !isset($payload['uids']) || !is_array($payload['uids']))
+        {
+            return null;
+        }
+        return $payload;
     }
 
     public function isDMarked(string $uid): bool
