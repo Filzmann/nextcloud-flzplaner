@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\FlzPlaner\AppInfo;
 
+use OCA\FlzPlaner\Listener\SuiteViewProviderListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
+
 use OCA\FlzPlaner\Listener\DemoContentStateChangedListener;
 use OCA\FlzPlaner\Listener\IntegrationCapabilityQueryListener;
 use OCA\FlzPlaner\Listener\PlannedLoadQueryListener;
@@ -47,7 +50,9 @@ class Application extends App implements IBootstrap {
         parent::__construct(self::APP_ID, $urlParams);
     }
 
-    public function register(IRegistrationContext $context): void {
+    public function register(IRegistrationContext $context): void
+    {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewProviderListener::class);
         $context->registerCapability(\OCA\FlzPlaner\Capability\ProductFamilyCapability::class);
         // Nur Event-Listener registrieren, wenn die Event-Klassen existieren (Provider-Apps verfügbar)
         if (class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\IntegrationCapabilityQueryEvent')) {

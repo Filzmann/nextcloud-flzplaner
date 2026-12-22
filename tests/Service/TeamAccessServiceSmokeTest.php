@@ -2,6 +2,22 @@
 
 declare(strict_types=1);
 
+namespace OCP
+{
+    interface IL10N
+    {
+        public function t(string $text, array $parameters = []): string;
+    }
+}
+
+namespace OCP
+{
+    interface IUser
+    {
+        public function getUID(): string;
+    }
+}
+
 namespace OCP {
     if (!interface_exists(IGroupManager::class)) {
         interface IGroupManager { public function get($gid); public function getUserGroupIds($user); }
@@ -160,6 +176,38 @@ namespace {
     };
 
     $service = new TeamAccessService($groupManager, $session, $settings);
+
+    $previewL10n = new class implements \OCP\IL10N
+    {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $previewUser = static fn(string $uid) => new class($uid) implements \OCP\IUser
+    {
+        public function __construct(private string $uid) {}
+        public function getUID(): string
+        {
+            return $this->uid;
+        }
+    };
+    $grantPolicy = new class implements \OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy
+    {
+        public function canManageGrants(string $uid): bool
+        {
+            return $uid === 'bob';
+        }
+    };
+    $preview = new \OCA\FlzPlaner\Service\SuiteViewProvider($service, $grantPolicy, $previewL10n);
+    $member = $preview($previewUser('alice'), true);
+    $lead = $preview($previewUser('bob'), true);
+    assertSameValue(false, $preview($previewUser('outside'), true)['visible'], 'Ohne Team keine Planung.');
+    assertSameValue(true, $member['visible'], 'Teammitglied muss die Planung sehen.');
+    assertSameValue(false, in_array('Team konfigurieren', $member['sections'][0]['controls'], true), 'Keine EB-Rechte aus der Sitzung.');
+    assertSameValue(true, in_array('Team konfigurieren', $lead['sections'][0]['controls'], true), 'EB-Konfiguration fehlt.');
+    assertSameValue([], $preview($previewUser('alice'), false)['sections'], 'Menüprüfung liefert keine Bedienelemente.');
+    assertSameValue(0, $settings->settingsCalls, 'Vorschau darf keine Teamdaten laden.');
 
     assertSameValue('bob', $service->currentUserId(), 'Current user id should come from the user session.');
     assertSameValue('TeamB', $service->normalizeTeamCode(' TeamB '), 'Team codes should be trimmed.');
