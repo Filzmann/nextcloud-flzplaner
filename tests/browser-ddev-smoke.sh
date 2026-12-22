@@ -56,8 +56,15 @@ create_user() {
     occ group:adduser "$team_group" "$uid" >/dev/null
 }
 
-if ! occ group:info EB >/dev/null 2>&1; then
-    echo 'Die bestehende EB-Rollengruppe EB fehlt; der Smoke verändert die Organisationskonfiguration nicht.' >&2
+# EB-Rollengruppe aus der Organigramm-Definition (role 'eb') auflösen; Fallback: native Gruppe EB
+eb_group="$(
+    occ config:app:get flz_organization organization_definition 2>/dev/null         | python3 -c "import sys,json; s=sys.stdin.read().strip(); d=json.loads(s); d=json.loads(d) if isinstance(d,str) else d; print((d.get('roles',{}).get('eb') or {}).get('groupId',''))" 2>/dev/null || true
+)"
+if [[ -z "$eb_group" ]] || ! occ group:info "$eb_group" >/dev/null 2>&1; then
+    eb_group='EB'
+fi
+if ! occ group:info "$eb_group" >/dev/null 2>&1; then
+    echo "Die bestehende EB-Rollengruppe $eb_group fehlt; der Smoke verändert die Organisationskonfiguration nicht." >&2
     exit 1
 fi
 
@@ -65,7 +72,7 @@ occ group:add "$team_group" >/dev/null
 create_user "$actor"
 create_user "$assistant"
 create_user "$member"
-occ group:adduser EB "$actor" >/dev/null
+occ group:adduser "$eb_group" "$actor" >/dev/null
 
 mkdir -p "$chrome_profile"
 google-chrome \
