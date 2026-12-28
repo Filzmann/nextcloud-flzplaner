@@ -9,9 +9,9 @@ namespace OCP\EventDispatcher {
 namespace OCA\FlzPermissionMatrix\PublicApi\V1 {
     interface PermissionProvider { public function descriptor(): PermissionProviderDescriptor; public function collect(): PermissionProviderResult; }
     final class PermissionProviderDescriptor { public function __construct(...$args) {} }
-    final class PermissionCondition { private function __construct(public string $operator, public ?string $groupId=null, public array $children=[]) {} public static function group(string $id):self{return new self('group',$id);} public static function all(array $c):self{return new self('all',null,$c);} public static function any(array $c):self{return new self('any',null,$c);} public static function self():self{return new self('self');} public static function authenticated():self{return new self('authenticated');} public static function nextcloudAdmin():self{return new self('nextcloud-admin');} public static function temporaryAppAdminGrant():self{return new self('app-admin-grant');} }
+    final class PermissionCondition { private function __construct(public string $operator, public ?string $groupId=null, public array $children=[]) {} public static function group(string $id):self{return new self('group',$id);} public static function all(array $c):self{return new self('all',null,$c);} public static function any(array $c):self{return new self('any',null,$c);} public static function self():self{return new self('self');} public static function authenticated():self{return new self('authenticated');} public static function nextcloudAdmin():self{return new self('nextcloud-admin');} public static function temporaryAppAdminGrant():self{return new self('app-admin-grant');} public function toArray():array{ if($this->operator==='group')return ['operator'=>'group','group_id'=>$this->groupId]; if($this->operator==='all'||$this->operator==='any')return ['operator'=>$this->operator,'children'=>array_map(static fn(self $c):array=>$c->toArray(),$this->children)]; return ['operator'=>$this->operator]; } }
     final class PermissionRule { public function __construct(public string $type,public string $name,public string $detail,public string $permission,public string $label,public string $effect,public string $scope,public PermissionCondition $condition,public string $source,public string $confidence){} }
-    final class PermissionProviderResult { public function __construct(public array $rules,public bool $complete=true,public array $warnings=[]){} }
+    final class PermissionProviderResult { public function __construct(public array $rules,public bool $complete=true,public array $warnings=[],public ?array $groupPermissionModel=null){} }
     final class RegisterPermissionProvidersEvent extends \OCP\EventDispatcher\Event { public array $providers=[]; public function register(PermissionProvider $p):void{$this->providers[]=$p;} }
 }
 namespace {
@@ -46,5 +46,20 @@ namespace {
     $demo=$by['plan.demo.manage'][0]??null;if($demo?->condition->operator!=='nextcloud-admin')throw new RuntimeException('Die rein synthetische Demo-Verwaltung muss ausschließlich native Administration verlangen.');
     $grants=$by['plan.admin-grant.manage'][0]??null;if($grants?->condition->operator!=='any')throw new RuntimeException('Temporäre Adminfreigaben müssen DPO oder zuständige Team-EB abbilden.');
     $event=new RegisterPermissionProvidersEvent();$listener=new PlanerPermissionProviderListener($provider);if(!$listener instanceof \OCP\EventDispatcher\IEventListener)throw new RuntimeException('Der PermissionProvider-Listener erfüllt den Nextcloud-EventListener-Vertrag nicht.');$listener->handle($event);if(($event->providers[0]??null)!==$provider)throw new RuntimeException('Lazy-Registrierung fehlt.');
+    // Gruppen-Berechtigungsmodell V1 (flz_shared/group-permission-model): own/group-Zeilen, fail-closed parsebar
+    $modelData=$result->groupPermissionModel;
+    if(!is_array($modelData))throw new RuntimeException('Provider muss das gruppenbezogene Berechtigungsmodell (Array) liefern.');
+    $model=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\GroupPermissionModel::fromArray($modelData);
+    if($model->appId()!=='flzplaner'||count($model->lines())!==2)throw new RuntimeException('Modell muss 2 Zeilen (own/group) liefern.');
+    [$own,$group]=$model->lines();
+    $scope=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\PermissionScope::class;
+    $op=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\PermissionOperation::class;
+    if($own->scope()!==$scope::Own||$own->operations()!==[$op::Read,$op::Write])throw new RuntimeException('own-Zeile: read/write erwartet.');
+    if($own->condition()!==['operator'=>'all','children'=>[['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]],['operator'=>'self']]])throw new RuntimeException('own-Zeile muss any(teams)+self verlangen.');
+    if($group->scope()!==$scope::Group||$group->operations()!==[$op::Read,$op::Write,$op::Execute])throw new RuntimeException('group-Zeile: read/write/execute erwartet.');
+    if($group->condition()!==['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]])throw new RuntimeException('group-Zeile muss die Teamgruppen alternativ verlangen.');
+    // Ohne Teams kein Modell (fail-closed null)
+    $emptySource=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return [];} public function ebGroupId():string{return 'EB';} };
+    if((new PlanerPermissionProvider($emptySource))->collect()->groupPermissionModel!==null)throw new RuntimeException('Ohne Teamgruppen darf kein Modell geliefert werden.');
     echo "Planer permission provider tests passed\n";
 }

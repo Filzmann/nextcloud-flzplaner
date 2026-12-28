@@ -366,7 +366,11 @@ OC.L10N.register(
     "Ich bestätige die Entfernung der synthetischen Demodaten.": "I confirm the removal of the synthetic demo data.",
     "Planer-Demo-Pack entfernen": "Remove planner demo pack",
     "Demo-Pack wird entfernt …": "Demo pack is being removed …",
-    "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed."
+    "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",    "Eigene Einträge im eigenen Team": "Own entries in own team",
+    "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam lesen und bearbeiten": "Read and edit own wishes, preferences, limits and fixed shifts in own assistance team",
+    "Einträge des eigenen Assistenzteams": "Entries of own assistance team",
+    "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten, Konflikte lösen": "Edit assignments, team settings and status of own team, resolve conflicts",
+
 },
     {"pluralForm":"nplurals=2; plural=(n != 1);"}
 )

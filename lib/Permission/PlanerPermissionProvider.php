@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace OCA\FlzPlaner\Permission;
 use OCA\FlzPermissionMatrix\PublicApi\V1\{PermissionCondition,PermissionProvider,PermissionProviderDescriptor,PermissionProviderResult,PermissionRule};
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\{GroupPermissionLine,GroupPermissionModel,PermissionOperation,PermissionScope};
 use OCP\IL10N;
 final class PlanerPermissionProvider implements PermissionProvider {
     public function __construct(private PlanerPermissionSourceInterface $source, private ?IL10N $l10n = null) {}
@@ -45,7 +46,47 @@ final class PlanerPermissionProvider implements PermissionProvider {
         foreach($teams as $team)$grantConditions[]=PermissionCondition::all([PermissionCondition::group($team),PermissionCondition::group($eb)]);
         $rules[]=$this->rule($this->t('Administration'),$this->t('Demo-Pack'),$this->t('Native Nextcloud-Administration; ausschließlich synthetische Demodaten'),'plan.demo.manage',$this->t('Demo verwalten'),'app',PermissionCondition::nextcloudAdmin());
         $rules[]=$this->rule($this->t('Administration'),$this->t('Temporärer fachlicher Admin-Vollzugriff'),$this->t('Datenschutzbeauftragte oder zuständige Einsatzbegleitung'),'plan.admin-grant.manage',$this->t('Adminfreigaben verwalten'),'app',PermissionCondition::any($grantConditions));
-        return new PermissionProviderResult($rules);
+        return new PermissionProviderResult($rules, true, [], $this->groupPermissionModel($teams));
+    }
+
+    /**
+     * Gruppen-Berechtigungsmodell V1 (flz_shared/group-permission-model): Die
+     * standardisierten own/group-Zeilen des Planers — eigene Einträge im eigenen
+     * Assistenzteam lesen/bearbeiten, Gruppeneinträge des eigenen Teams
+     * lesen/bearbeiten/verwalten. Fremde Teams haben keinen Zugriff (keine Zeile).
+     *
+     * @param list<string> $teams
+     * @return array<string, mixed>|null
+     */
+    private function groupPermissionModel(array $teams): ?array
+    {
+        if ($teams === []) {
+            return null;
+        }
+        $teamCondition = PermissionCondition::any(array_map(static fn(string $team): PermissionCondition => PermissionCondition::group($team), $teams));
+        $model = new GroupPermissionModel('flzplaner', $this->t('Filzmann Assistenzplanung'), [
+            new GroupPermissionLine(
+                $this->t('Monatsplan'),
+                $this->t('Eigene Einträge im eigenen Team'),
+                $this->t('Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam lesen und bearbeiten'),
+                PermissionScope::Own,
+                [PermissionOperation::Read, PermissionOperation::Write],
+                PermissionCondition::all([$teamCondition, PermissionCondition::self()])->toArray(),
+                'flzplaner:TeamAccessService',
+                'high',
+            ),
+            new GroupPermissionLine(
+                $this->t('Monatsplan'),
+                $this->t('Einträge des eigenen Assistenzteams'),
+                $this->t('Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten, Konflikte lösen'),
+                PermissionScope::Group,
+                [PermissionOperation::Read, PermissionOperation::Write, PermissionOperation::Execute],
+                $teamCondition->toArray(),
+                'flzplaner:TeamAccessService',
+                'high',
+            ),
+        ]);
+        return $model->toArray();
     }
     private function rule(string $type,string $name,string $detail,string $key,string $label,string $scope,PermissionCondition $condition):PermissionRule{return new PermissionRule($type,$name,$detail,$key,$label,'allow',$scope,$condition,'flzplaner:TeamAccessService','high');}
 }
