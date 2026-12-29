@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e
+class ComposerStaticInitFlzPlanerFlzShared1e7c0fb325bd5a95
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -31,11 +31,15 @@ class ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManagerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManagerPolicy.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessService.php',
+        'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Capacity\\V1\\CapacityQueryClient' => __DIR__ . '/../..' . '/src/Capacity/V1/CapacityQueryClient.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => __DIR__ . '/../..' . '/src/Controller/ApiResponder.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\DemoContent\\DemoContentPackInterface' => __DIR__ . '/../..' . '/src/DemoContent/DemoContentPackInterface.php',
+        'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Dpa\\V1\\DpaDMarkClient' => __DIR__ . '/../..' . '/src/Dpa/V1/DpaDMarkClient.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Event\\DemoContentStateChangedEvent' => __DIR__ . '/../..' . '/src/Event/DemoContentStateChangedEvent.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Html\\AllowlistHtmlSanitizer' => __DIR__ . '/../..' . '/src/Html/AllowlistHtmlSanitizer.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
+        'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Organization\\V1\\OrganizationDefinitionSnapshot' => __DIR__ . '/../..' . '/src/Organization/V1/OrganizationDefinitionSnapshot.php',
+        'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Organization\\V1\\TeamGroupCodec' => __DIR__ . '/../..' . '/src/Organization/V1/TeamGroupCodec.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\Contract' => __DIR__ . '/../..' . '/src/Permission/V1/Contract.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\GroupPermissionLine' => __DIR__ . '/../..' . '/src/Permission/V1/GroupPermissionLine.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\GroupPermissionModel' => __DIR__ . '/../..' . '/src/Permission/V1/GroupPermissionModel.php',
@@ -43,6 +47,7 @@ class ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\PermissionOperation' => __DIR__ . '/../..' . '/src/Permission/V1/PermissionOperation.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\PermissionScope' => __DIR__ . '/../..' . '/src/Permission/V1/PermissionScope.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\RegisterGroupPermissionModelsEvent' => __DIR__ . '/../..' . '/src/Permission/V1/RegisterGroupPermissionModelsEvent.php',
+        'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Permission\\V1\\StoredRoleList' => __DIR__ . '/../..' . '/src/Permission/V1/StoredRoleList.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Service\\BrRoleGroupDetector' => __DIR__ . '/../..' . '/src/Service/BrRoleGroupDetector.php',
         'OCA\\FlzPlaner\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
@@ -55,9 +60,9 @@ class ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitFlzPlanerFlzShared832719e6fe724f2e::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitFlzPlanerFlzShared1e7c0fb325bd5a95::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitFlzPlanerFlzShared1e7c0fb325bd5a95::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitFlzPlanerFlzShared1e7c0fb325bd5a95::$classMap;
 
         }, null, ClassLoader::class);
     }

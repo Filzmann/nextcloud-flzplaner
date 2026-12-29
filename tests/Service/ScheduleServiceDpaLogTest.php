@@ -21,8 +21,8 @@ namespace {
     use OCA\FlzPlaner\Model\ShiftCandidate;
     use OCA\FlzPlaner\Model\ShiftSlot;
     use OCA\FlzPlaner\Model\Team;
-    use OCA\FlzPlaner\Service\DpaCapacityCheckService;
-    use OCA\FlzPlaner\Service\DpaDMarkService;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
+    use OCA\FlzPlaner\Vendor\Filzmann\Shared\Dpa\V1\DpaDMarkClient;
     use OCA\FlzPlaner\Service\DpaOfferLogger;
     use OCA\FlzKapazitaet\PublicApi\V1\CapacityInterval;
     use OCA\FlzKapazitaet\PublicApi\V1\CapacityQueryEvent;
@@ -122,7 +122,7 @@ namespace {
         };
     };
     $logger = static fn (bool $enabled, array $uids, ShiftPlanStore $store, array $intervals = [], array $capacities = []): DpaOfferLogger =>
-        new DpaOfferLogger(new DpaDMarkService($appManager($enabled), $container($uids, $capacities)), $store, new DpaCapacityCheckService($dispatcher($intervals), $config));
+        new DpaOfferLogger(new DpaDMarkClient($appManager($enabled), $container($uids, $capacities)), $store, new CapacityQueryClient($dispatcher($intervals), $config));
 
     $assistants = [
         ['uid' => 'as-d', 'displayName' => 'D Assistenz', 'isEb' => false, 'canReceiveShifts' => true],

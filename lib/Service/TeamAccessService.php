@@ -7,6 +7,7 @@ namespace OCA\FlzPlaner\Service;
 use OCA\FlzPlaner\Model\Assistant;
 use OCA\FlzPlaner\Model\Team;
 use OCA\FlzPlaner\Model\PlanerOrganizationDefinition;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Organization\V1\TeamGroupCodec;
 
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -72,22 +73,8 @@ class TeamAccessService {
     /** @return list<string> */
     private function teamCodes(array $groupIds): array
     {
-        $teamCodes = [];
-        $prefix = $this->definition()->teamGroupPrefix();
-        foreach ($groupIds as $groupId) {
-            $groupId = (string)$groupId;
-            if (!str_starts_with($groupId, $prefix) || $groupId === $prefix) continue;
-            $code = substr($groupId, strlen($prefix));
-            try {
-                $teamCodes[] = $this->normalizeTeamCode($code);
-            } catch (\InvalidArgumentException) {
-            }
-        }
-
-        $teamCodes = array_values(array_unique($teamCodes));
-        usort($teamCodes, 'strcasecmp');
-
-        return $teamCodes;
+        $definition = $this->definition();
+        return TeamGroupCodec::teamCodesFromGroupIds($groupIds, $definition->teamGroupPrefix(), $definition->teamCodeMaxLength());
     }
 
     private function teamForCode(string $teamCode): ?Team {

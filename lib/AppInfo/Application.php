@@ -17,8 +17,8 @@ use OCA\FlzPlaner\Privacy\PlanerProcessingMetadataProviderListener;
 use OCA\FlzPlaner\Privacy\PlanerPrivacyProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
-use OCA\FlzPlaner\Service\DpaCapacityCheckService;
-use OCA\FlzPlaner\Service\DpaDMarkService;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Dpa\V1\DpaDMarkClient;
 use OCA\FlzPlaner\Service\DpaOfferLogger;
 use OCA\FlzPlaner\Service\PlanerTemporaryAdminAccessManagerPolicy;
 use OCA\FlzPlaner\Permission\NextcloudPlanerPermissionSource;
@@ -93,9 +93,9 @@ class Application extends App implements IBootstrap {
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
         // DPA-Angebots-Logging (Merkmal „D“): fail-closed Consumer des flz_dpa-V1-Vertrags dpa-d-marked.
-        $context->registerService(DpaDMarkService::class, static fn($c): DpaDMarkService => new DpaDMarkService($c->get(\OCP\App\IAppManager::class), $c->get(\OCP\IServerContainer::class)));
-        $context->registerService(DpaCapacityCheckService::class, static fn($c): DpaCapacityCheckService => new DpaCapacityCheckService($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class)));
-        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkService::class), $c->get(\OCA\FlzPlaner\Store\ShiftPlanStore::class), $c->get(DpaCapacityCheckService::class)));
+        $context->registerService(DpaDMarkClient::class, static fn($c): DpaDMarkClient => new DpaDMarkClient($c->get(\OCP\App\IAppManager::class), $c->get(\OCP\IServerContainer::class)));
+        $context->registerService(CapacityQueryClient::class, static fn($c): CapacityQueryClient => new CapacityQueryClient($c->get(\OCP\EventDispatcher\IEventDispatcher::class), $c->get(\OCP\IConfig::class)));
+        $context->registerService(DpaOfferLogger::class, static fn($c): DpaOfferLogger => new DpaOfferLogger($c->get(DpaDMarkClient::class), $c->get(\OCA\FlzPlaner\Store\ShiftPlanStore::class), $c->get(CapacityQueryClient::class)));
     }
 
     public function boot(IBootContext $context): void {

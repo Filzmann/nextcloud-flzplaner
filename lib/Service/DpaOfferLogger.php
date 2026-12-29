@@ -6,6 +6,8 @@ namespace OCA\FlzPlaner\Service;
 
 use DateTimeImmutable;
 use OCA\FlzPlaner\Store\ShiftPlanStore;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Dpa\V1\DpaDMarkClient;
 
 /**
  * Mitloggen fremder EB-Zuweisungen (addCandidate) und Absagen
@@ -16,9 +18,9 @@ use OCA\FlzPlaner\Store\ShiftPlanStore;
 final class DpaOfferLogger
 {
     public function __construct(
-        private readonly DpaDMarkService $dMark,
+        private readonly DpaDMarkClient $dMark,
         private readonly ShiftPlanStore $store,
-        private readonly DpaCapacityCheckService $capacityCheck,
+        private readonly CapacityQueryClient $capacityCheck,
     )
     {
     }
