@@ -28,7 +28,7 @@ namespace {
     if ($catalog->appId() !== 'flzplaner') {
         throw new RuntimeException('Processing-Metadata-Provider und Katalog verwenden nicht die kanonische App-ID.');
     }
-    if ($catalog->processingIds() !== ['shift_planning_management', 'temporary_admin_full_access']) {
+    if ($catalog->processingIds() !== ['shift_planning_management', 'temporary_admin_full_access', 'planer_dpa_offer_log']) {
         throw new RuntimeException('Der app-lokale Processing-Katalog ist unvollständig.');
     }
     if (array_key_exists('personal_runtime_data', $catalog->toArray())) {
