@@ -6,6 +6,7 @@ namespace OCA\FlzPlaner\AppInfo;
 
 use OCA\FlzPlaner\Listener\DemoContentStateChangedListener;
 use OCA\FlzPlaner\Listener\IntegrationCapabilityQueryListener;
+use OCA\FlzPlaner\Listener\PlannedLoadQueryListener;
 use OCA\FlzPlaner\Listener\PlannedShiftQueryListener;
 use OCA\FlzPlaner\Listener\ScheduleConflictQueryListener;
 use OCA\FlzPlaner\Listener\StandaloneNavigationListener;
@@ -60,6 +61,13 @@ class Application extends App implements IBootstrap {
             $context->registerEventListener(
                 'OCA\\FlzOrganization\\PublicApi\\V1\\ScheduleConflictQueryEvent',
                 ScheduleConflictQueryListener::class
+            );
+        }
+
+        if (class_exists('OCA\\\\FlzKapazitaet\\\\PublicApi\\\\V1\\\\PlannedLoadQueryEvent')) {
+            $context->registerEventListener(
+                'OCA\\\\FlzKapazitaet\\\\PublicApi\\\\V1\\\\PlannedLoadQueryEvent',
+                PlannedLoadQueryListener::class
             );
         }
 
