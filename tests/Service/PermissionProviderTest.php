@@ -50,14 +50,17 @@ namespace {
     $modelData=$result->groupPermissionModel;
     if(!is_array($modelData))throw new RuntimeException('Provider muss das gruppenbezogene Berechtigungsmodell (Array) liefern.');
     $model=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\GroupPermissionModel::fromArray($modelData);
-    if($model->appId()!=='flzplaner'||count($model->lines())!==2)throw new RuntimeException('Modell muss 2 Zeilen (own/group) liefern.');
-    [$own,$group]=$model->lines();
+    $lines=$model->lines();
+    if($model->appId()!=='flzplaner'||count($lines)!==5)throw new RuntimeException('Modell muss 5 Zeilen liefern (own lesen/schreiben + group lesen/schreiben/ausführen).');
     $scope=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\PermissionScope::class;
     $op=\OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\PermissionOperation::class;
-    if($own->scope()!==$scope::Own||$own->operations()!==[$op::Read,$op::Write])throw new RuntimeException('own-Zeile: read/write erwartet.');
-    if($own->condition()!==['operator'=>'all','children'=>[['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]],['operator'=>'self']]])throw new RuntimeException('own-Zeile muss any(teams)+self verlangen.');
-    if($group->scope()!==$scope::Group||$group->operations()!==[$op::Read,$op::Write,$op::Execute])throw new RuntimeException('group-Zeile: read/write/execute erwartet.');
-    if($group->condition()!==['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]])throw new RuntimeException('group-Zeile muss die Teamgruppen alternativ verlangen.');
+    $ownCondition=['operator'=>'all','children'=>[['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]],['operator'=>'self']]];
+    $groupCondition=['operator'=>'any','children'=>[['operator'=>'group','group_id'=>'ASN-A'],['operator'=>'group','group_id'=>'ASN-B']]];
+    $expected=[[$scope::Own,$op::Read,$ownCondition],[$scope::Own,$op::Write,$ownCondition],[$scope::Group,$op::Read,$groupCondition],[$scope::Group,$op::Write,$groupCondition],[$scope::Group,$op::Execute,$groupCondition]];
+    foreach($lines as $i=>$line){
+        [$wantScope,$wantOp,$wantCondition]=$expected[$i];
+        if($line->scope()!==$wantScope||$line->operations()!==[$wantOp]||$line->condition()!==$wantCondition)throw new RuntimeException('Modell-Zeile '.($i+1).' muss einzeln getrennt sein (genau eine Operation, korrekter Scope/Bedingung).');
+    }
     // Ohne Teams kein Modell (fail-closed null)
     $emptySource=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return [];} public function ebGroupId():string{return 'EB';} };
     if((new PlanerPermissionProvider($emptySource))->collect()->groupPermissionModel!==null)throw new RuntimeException('Ohne Teamgruppen darf kein Modell geliefert werden.');

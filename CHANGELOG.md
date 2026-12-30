@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Admin-Vollzugriff: Lese- und Verwaltungsrecht serverseitig getrennt (2026-12-29, Simon) — `PlanerTemporaryAdminAccessManagerPolicy` implementiert zusätzlich `TemporaryAdminAccessHistoryViewerPolicy` (Historie einsehbar für denselben Personenkreis wie Verwaltung: DPO-Gruppe bzw. EB mit gültigem ASN-Team). Vendor-Bundle auf flz_shared PHP-Runtime 0.12.0 neu gebaut. PHP-/JS-Suiten grün.
+
+- Berechtigungen einzeln getrennt (2026-12-29, Simon): Das Gruppen-Berechtigungsmodell V1 liefert 5 einzelne Zeilen — own lesen/schreiben und group lesen/schreiben/ausführen (je genau eine Operation) statt kombinierter Zeilen; Vendor-Bundle auf flz_shared PHP-Runtime 0.11.0 neu gebaut, 5 neue l10n-Schlüssel in allen 8 Katalogen. Test: PermissionProviderTest (5 Modell-Zeilen einzeln geprüft). PHP-/JS-Suiten und L10nCatalogContractTest grün.
+
 - l10n nachgezogen (2026-12-29): Die 4 neuen Modell-Schlüssel aus dem Gruppen-Berechtigungsmodell V1 fehlten noch in `l10n/de.js`/`de_DE.js`; ergänzt (Identity). L10nCatalogContractTest und Parent-l10n-Gate grün.
 
 - Gruppen-Berechtigungsmodell V1 geliefert (flz_shared 0.10.0, beauftragt 2026-12-29, Simon): `PlanerPermissionProvider` liefert zusaetzlich zum Regel-Set das serialisierte Modell (flz_shared `Permission\V1`) — own (eigene Eintraege im eigenen Team: read/write) und group (Team-Eintraege: read/write/execute); ohne Teamgruppen kein Modell (fail-closed null). Vendor-Bundle auf 0.10.0 neu gebaut, 4 neue l10n-Schlüssel in allen Katalogen. Test: `tests/Service/PermissionProviderTest.php` (Modell-Roundtrip via Vendor-`GroupPermissionModel::fromArray`, Negativfall ohne Teams). PHP-/JS-Suiten und L10nCatalogContractTest grün.

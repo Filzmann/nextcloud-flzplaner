@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\FlzPlaner\Service;
 
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessHistoryViewerPolicy;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -13,8 +14,11 @@ use OCP\IUserManager;
  * App-lokale Manager-Policy für den Admin-Vollzugriff (ADR 0004):
  * Datenschutzbeauftragte oder eine EB mit gültigem ASN-Team — exakt die
  * bisherige flzplaner-Fachregel aus mayManageTemporaryAdminGrants().
+ * Die Freigabe-Historie darf derselbe Personenkreis einsehen; eine
+ * feinere Trennung von Lese- und Verwaltungsrecht ist hier nicht separat
+ * konfigurierbar.
  */
-final class PlanerTemporaryAdminAccessManagerPolicy implements TemporaryAdminAccessManagerPolicy
+final class PlanerTemporaryAdminAccessManagerPolicy implements TemporaryAdminAccessManagerPolicy, TemporaryAdminAccessHistoryViewerPolicy
 {
     public const GRANT_MANAGER_GROUP = 'Datenschutzbeauftragte';
 
@@ -40,5 +44,10 @@ final class PlanerTemporaryAdminAccessManagerPolicy implements TemporaryAdminAcc
             $this->permissionSource->ebGroupId(),
             $this->permissionSource->teamGroupIds(),
         );
+    }
+
+    public function canViewGrantHistory(string $uid): bool
+    {
+        return $this->canManageGrants($uid);
     }
 }

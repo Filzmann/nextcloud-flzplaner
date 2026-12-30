@@ -369,6 +369,11 @@
     "Eigene Einträge im eigenen Team": "Own entries in own team",
     "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam lesen und bearbeiten": "Read and edit own wishes, preferences, limits and fixed shifts in own assistance team",
     "Einträge des eigenen Assistenzteams": "Entries of own assistance team",
-    "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten, Konflikte lösen": "Edit assignments, team settings and status of own team, resolve conflicts"
+    "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten, Konflikte lösen": "Edit assignments, team settings and status of own team, resolve conflicts",
+    "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam lesen": "Read own wishes, preferences, limits and fixed shifts in own assistance team",
+    "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam bearbeiten": "Edit own wishes, preferences, limits and fixed shifts in own assistance team",
+    "Zuweisungen, Teameinstellungen und Status des eigenen Teams lesen": "Read assignments, team settings and status of own team",
+    "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten": "Edit assignments, team settings and status of own team",
+    "Konflikte des eigenen Teams lösen": "Resolve conflicts of own team"
   }
 }
