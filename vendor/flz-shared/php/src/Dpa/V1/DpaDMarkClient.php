@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\FlzPlaner\Service;
+namespace OCA\FlzPlaner\Vendor\Filzmann\Shared\Dpa\V1;
 
 use OCP\App\IAppManager;
 use OCP\IServerContainer;
@@ -10,12 +10,11 @@ use Throwable;
 
 /**
  * Fail-closed Consumer des öffentlichen flz_dpa-V1-Vertrags „dpa-d-marked“:
- * Liefert die UIDs aller D-markierten Fälle, damit fremde EB-Zuweisungen und
- * Absagen an DPA-AS mitgeloggt werden können. Ohne aktivierte flz_dpa-App,
+ * Liefert die UIDs aller D-markierten Fälle. Ohne aktivierte flz_dpa-App,
  * ohne ladbare Vertragsklassen, ohne unterstützte Version oder bei
  * Provider-Fehlern ist das Ergebnis leer (Standalone: kein Logging).
  */
-final class DpaDMarkService
+final class DpaDMarkClient
 {
     public function __construct(
         private readonly IAppManager $appManager,
@@ -70,6 +69,12 @@ final class DpaDMarkService
         return isset($capacities[$uid]) && is_int($capacities[$uid]) ? $capacities[$uid] : null;
     }
 
+    public function isDMarked(string $uid): bool
+    {
+        $uid = trim($uid);
+        return $uid !== '' && in_array($uid, $this->dMarkedUids(), true);
+    }
+
     /**
      * @return array{contract:string,version:string,uids:list<string>,capacities?:array<string,?int>}|null
      */
@@ -104,11 +109,5 @@ final class DpaDMarkService
             return null;
         }
         return $payload;
-    }
-
-    public function isDMarked(string $uid): bool
-    {
-        $uid = trim($uid);
-        return $uid !== '' && in_array($uid, $this->dMarkedUids(), true);
     }
 }

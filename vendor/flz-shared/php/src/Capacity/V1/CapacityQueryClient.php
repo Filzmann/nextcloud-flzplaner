@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\FlzPlaner\Service;
+namespace OCA\FlzPlaner\Vendor\Filzmann\Shared\Capacity\V1;
 
 use DateTimeImmutable;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -10,10 +10,9 @@ use OCP\IConfig;
 use Throwable;
 
 /**
- * Kapazitäts-Korrelation beim DPA-Angebots-Logging: prüft fail-closed über den
- * öffentlichen flz_kapazitaet-V1-Vertrag (CapacityQueryEvent), ob ein
- * angebotenes Schichtintervall in die deklarierten Arbeitskapazitäten
- * (Zeiträume) der Assistenz fällt.
+ * Fail-closed Client für den öffentlichen flz_kapazitaet-V1-Vertrag
+ * (CapacityQueryEvent): prüft, ob ein Schichtintervall in die deklarierten
+ * Arbeitskapazitäten (Zeiträume) einer Person fällt.
  *
  * Ergebnis: within  = mindestens eine Kapazitätsmeldung deckt die Schicht
  *           partial = Meldungen überlappen den Zeitraum, keine deckt die Schicht
@@ -21,7 +20,7 @@ use Throwable;
  *           unknown = flz_kapazitaet fehlt/ist inkompatibel oder ungültige
  *                     Eingabe (gültiger Standalone-Zustand, keine Rechte)
  */
-final class DpaCapacityCheckService
+final class CapacityQueryClient
 {
     private const EVENT_CLASS = 'OCA\\FlzKapazitaet\\PublicApi\\V1\\CapacityQueryEvent';
     private const CONTRACT_CLASS = 'OCA\\FlzKapazitaet\\PublicApi\\V1\\Contract';

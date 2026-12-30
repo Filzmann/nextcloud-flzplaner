@@ -7,8 +7,10 @@ namespace OCA\FlzPlaner\Service;
 use OCA\FlzPlaner\Model\Assistant;
 use OCA\FlzPlaner\Model\Team;
 use OCA\FlzPlaner\Model\PlanerOrganizationDefinition;
+use OCA\FlzPlaner\Vendor\Filzmann\Shared\Organization\V1\TeamGroupCodec;
 
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserSession;
 
 /**
@@ -41,26 +43,38 @@ class TeamAccessService {
             return [];
         }
 
-        $groupIds = $this->groupManager->getUserGroupIds($user);
-        $teamCodes = [];
-        $prefix = $this->definition()->teamGroupPrefix();
-        foreach ($groupIds as $groupId) {
-            $groupId = (string)$groupId;
-            if (!str_starts_with($groupId, $prefix) || $groupId === $prefix) continue;
-            $code = substr($groupId, strlen($prefix));
-            try {
-                $teamCodes[] = $this->normalizeTeamCode($code);
-            } catch (\InvalidArgumentException) {
-            }
-        }
-
-        $teamCodes = array_values(array_unique($teamCodes));
-        usort($teamCodes, 'strcasecmp');
-
+        $teamCodes = $this->teamCodes($this->groupManager->getUserGroupIds($user));
         return array_values(array_filter(array_map(
             fn(string $teamCode): ?Team => $this->teamForCode($teamCode),
             $teamCodes
         )));
+    }
+
+    /** Liefert die möglichen Bedienelemente ohne Teammitglieder oder Planungsdaten zu laden.
+     * @return list<string>
+     */
+    public function permissionsFor(IUser $user): array
+    {
+        $groupIds = array_map('strval', $this->groupManager->getUserGroupIds($user));
+        $permissions = [];
+        foreach ($this->teamCodes($groupIds) as $teamCode)
+        {
+            $groupName = $this->teamGroupName($teamCode);
+            if ($this->groupManager->get($groupName) === null)
+            {
+                continue;
+            }
+            $ebGroup = (string)$this->definition()->roleGroupId('eb');
+            $permissions = array_merge($permissions, $this->policy()->forTeam($groupIds, $groupName, $ebGroup));
+        }
+        return array_values(array_unique($permissions));
+    }
+
+    /** @return list<string> */
+    private function teamCodes(array $groupIds): array
+    {
+        $definition = $this->definition();
+        return TeamGroupCodec::teamCodesFromGroupIds($groupIds, $definition->teamGroupPrefix(), $definition->teamCodeMaxLength());
     }
 
     private function teamForCode(string $teamCode): ?Team {

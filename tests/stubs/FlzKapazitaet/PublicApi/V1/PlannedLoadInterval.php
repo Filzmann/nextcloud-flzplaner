@@ -15,6 +15,7 @@ final class PlannedLoadInterval
         private DateTimeImmutable $start,
         private DateTimeImmutable $end,
         private int $hoursHundredths,
+        private ?int $days = null,
     )
     {
     }
@@ -24,6 +25,7 @@ final class PlannedLoadInterval
     public function start(): DateTimeImmutable { return $this->start; }
     public function end(): DateTimeImmutable { return $this->end; }
     public function hoursHundredths(): int { return $this->hoursHundredths; }
+    public function days(): ?int { return $this->days; }
 
     public function overlaps(DateTimeImmutable $start, DateTimeImmutable $end): bool
     {
