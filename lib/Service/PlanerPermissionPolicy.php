@@ -9,7 +9,7 @@ namespace OCA\FlzPlaner\Service;
  * Vertrag: Teamrechte entstehen nur aus der aktuellen Team-/EB-Kombination; unbekannte Rechte bleiben verweigert.
  */
 final class PlanerPermissionPolicy {
-    public function __construct(private ?PlanerPermissionOverrideService $overrides = null) {}
+    public function __construct(private ?PlanerOrganizationGateway $organization = null) {}
     public const TEAM_READ = 'plan.team.read';
     public const ASSIGNMENT_MANAGE_OWN = 'plan.assignment.manage-own';
     public const ASSIGNMENT_PREFERENCE_MANAGE_OWN = 'plan.assignment.preference.manage-own';
@@ -48,11 +48,22 @@ final class PlanerPermissionPolicy {
         if ($ebGroup !== '' && isset($groups[$ebGroup])) {
             $permissions = [...$permissions, ...self::TEAM_EB_PERMISSIONS];
         }
-        // App-lokale Gruppen-Overrides aus der Berechtigungsmatrix (wirksam innerhalb zugänglicher Teams).
-        foreach ($this->overrides?->capabilitiesForGroups($actorGroups) ?? [] as $capability) {
-            $permissions[] = $capability;
+        // Kanonische Autorisierungsumfänge aus flz_organization (planer.team.*), wirksam innerhalb zugänglicher Teams.
+        foreach ($this->scopeGroups('planer.team.read') as $group) {
+            if (isset($groups[$group])) { $permissions[] = self::TEAM_READ; break; }
+        }
+        foreach ($this->scopeGroups('planer.team.manage-own') as $group) {
+            if (isset($groups[$group])) { $permissions = [...$permissions, ...self::TEAM_MEMBER_PERMISSIONS]; break; }
+        }
+        foreach ($this->scopeGroups('planer.team.manage-team') as $group) {
+            if (isset($groups[$group])) { $permissions = [...$permissions, ...self::TEAM_EB_PERMISSIONS]; break; }
         }
         return array_values(array_unique($permissions));
+    }
+
+    /** @return list<string> */
+    private function scopeGroups(string $scope): array {
+        return $this->organization?->peerGroups($scope) ?? [];
     }
 
     /** @param list<string> $actorGroups */

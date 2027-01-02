@@ -25,7 +25,6 @@ class TeamAccessService {
         private TeamSettingsService $settingsService,
         private ?PlanerOrganizationGateway $organization = null,
         private ?PlanerPermissionPolicy $permissionPolicy = null,
-        private ?PlanerPermissionOverrideService $permissionOverrides = null,
     ) {
     }
 
@@ -227,6 +226,6 @@ class TeamAccessService {
     }
 
     private function policy(): PlanerPermissionPolicy {
-        return $this->permissionPolicy ??= new PlanerPermissionPolicy($this->permissionOverrides);
+        return $this->permissionPolicy ??= new PlanerPermissionPolicy($this->organization);
     }
 }

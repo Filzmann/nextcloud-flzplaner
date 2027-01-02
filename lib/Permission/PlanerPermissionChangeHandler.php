@@ -6,24 +6,37 @@ namespace OCA\FlzPlaner\Permission;
 
 use DomainException;
 use InvalidArgumentException;
-use OCA\FlzPlaner\Service\PlanerPermissionOverrideService;
+use OCA\FlzPlaner\Service\PlanerOrganizationGateway;
 use OCA\FlzPermissionMatrix\PublicApi\V1\DetailedPermissionChangeHandler;
 use OCA\FlzPermissionMatrix\PublicApi\V1\PermissionChangeHandlerDescriptor;
 
 /**
  * Schreib-Durchreichung für die Berechtigungsmatrix (right-change).
  *
- * Schreibt ausschließlich die app-lokalen Gruppen-Overrides
- * (permission_group_overrides in AppConfig). Zeilen anderer Apps, die
- * Demo-/Admin-Zeile und unbekannte Capability-Keys bleiben read-only bzw.
- * werden abgelehnt.
+ * Reicht Team-Zeilen ausschließlich in die kanonische Autorisierung von
+ * flz_organization durch (AuthorizationChangeService V1, Scopes planer.team.*);
+ * es gibt keine app-lokale Zweitablage. Demo-/Admin-Zeilen, Zeilen anderer
+ * Apps und unbekannte Capability-Keys bleiben read-only bzw. werden abgelehnt.
  */
 final class PlanerPermissionChangeHandler implements DetailedPermissionChangeHandler
 {
     private const APP_ID = 'flzplaner';
 
+    private const SCOPE_BY_PERMISSION = [
+        'plan.team.read' => 'planer.team.read',
+        'plan.assignment.manage-own' => 'planer.team.manage-own',
+        'plan.assignment.preference.manage-own' => 'planer.team.manage-own',
+        'plan.workload.manage-own' => 'planer.team.manage-own',
+        'plan.fixed-shift.manage-own' => 'planer.team.manage-own',
+        'plan.assignment.manage-team' => 'planer.team.manage-team',
+        'plan.team-settings.manage' => 'planer.team.manage-team',
+        'plan.status.transition' => 'planer.team.manage-team',
+        'plan.workload.read-team' => 'planer.team.manage-team',
+        'plan.fixed-conflict.resolve' => 'planer.team.manage-team',
+    ];
+
     public function __construct(
-        private PlanerPermissionOverrideService $overrides,
+        private PlanerOrganizationGateway $organization,
     ) {
     }
 
@@ -40,7 +53,7 @@ final class PlanerPermissionChangeHandler implements DetailedPermissionChangeHan
     public function supportsDetailed(string $objectType, string $object, string $permission, string $appId): bool
     {
         return $appId === self::APP_ID
-            && in_array($permission, PlanerPermissionOverrideService::CONFIGURABLE, true);
+            && isset(self::SCOPE_BY_PERMISSION[$permission]);
     }
 
     public function grant(string $object, string $appId, string $group): array
@@ -58,9 +71,7 @@ final class PlanerPermissionChangeHandler implements DetailedPermissionChangeHan
         if (!$this->supportsDetailed($objectType, $object, $permission, $appId)) {
             throw new InvalidArgumentException('Unbekannte Berechtigungszeile.');
         }
-        $result = $this->overrides->setGroupAssigned($permission, $group, true);
-
-        return ['before' => $this->encode($result['before']), 'after' => $this->encode($result['after'])];
+        return $this->change($permission, $appId, $group, true);
     }
 
     public function revokeDetailed(string $objectType, string $object, string $permission, string $appId, string $group): array
@@ -68,14 +79,22 @@ final class PlanerPermissionChangeHandler implements DetailedPermissionChangeHan
         if (!$this->supportsDetailed($objectType, $object, $permission, $appId)) {
             throw new InvalidArgumentException('Unbekannte Berechtigungszeile.');
         }
-        $result = $this->overrides->setGroupAssigned($permission, $group, false);
-
-        return ['before' => $this->encode($result['before']), 'after' => $this->encode($result['after'])];
+        return $this->change($permission, $appId, $group, false);
     }
 
-    /** @param list<string> $groups */
-    private function encode(array $groups): string
+    /** @return array{before: string, after: string} */
+    private function change(string $permission, string $appId, string $group, bool $grant): array
     {
-        return (string)json_encode(array_values($groups), JSON_UNESCAPED_UNICODE);
+        if (!$this->supportsDetailed('', '', $permission, $appId)) {
+            throw new InvalidArgumentException('Unbekannte Berechtigungszeile.');
+        }
+        $scope = self::SCOPE_BY_PERMISSION[$permission];
+        $result = $grant
+            ? $this->organization->grantPeerGroup($scope, $group)
+            : $this->organization->revokePeerGroup($scope, $group);
+        if ($result === null) {
+            throw new DomainException('flz_organization V1 (AuthorizationChangeService) ist nicht verfügbar; die Zeile bleibt unverändert.');
+        }
+        return $result;
     }
 }
