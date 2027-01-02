@@ -50,6 +50,11 @@ namespace OCA\FlzPermissionMatrix\PublicApi\V1 {
         public static function authenticated(): self { return new self('authenticated'); }
         public static function nextcloudAdmin(): self { return new self('nextcloud-admin'); }
         public static function temporaryAppAdminGrant(): self { return new self('app-admin-grant'); }
+        public function toArray(): array {
+            if ($this->operator === 'group') { return ['operator' => 'group', 'group_id' => $this->groupId]; }
+            if ($this->operator === 'all' || $this->operator === 'any') { return ['operator' => $this->operator, 'children' => array_map(static fn (self $c): array => $c->toArray(), $this->children)]; }
+            return ['operator' => $this->operator];
+        }
     }
     final class PermissionRule {
         public function __construct(public string $type, public string $name, public string $detail, public string $permission, public string $label, public string $effect, public string $scope, public PermissionCondition $condition, public string $source, public string $confidence) {}
