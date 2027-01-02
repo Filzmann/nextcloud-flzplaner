@@ -11,4 +11,5 @@ final class NextcloudPlanerPermissionSource implements PlanerPermissionSourceInt
         $ids=array_values(array_unique($ids));sort($ids,SORT_NATURAL|SORT_FLAG_CASE);return $ids;
     }
     public function ebGroupId(): string { return (string)$this->organization->definition()->roleGroupId('eb'); }
+    public function scopePeerGroups(string $scope): array { return $this->organization?->peerGroups($scope) ?? []; }
 }

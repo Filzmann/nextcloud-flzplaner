@@ -50,6 +50,7 @@ namespace {
     $permissionSource = new class implements PlanerPermissionSourceInterface {
         public function teamGroupIds(): array { return ['ASN-TeamA', 'ASN-TeamB']; }
         public function ebGroupId(): string { return 'EB'; }
+        public function scopePeerGroups(string $scope): array { return []; }
     };
     $repository = new class implements TemporaryAdminAccessRepositoryInterface {
         public array $rows = [];

@@ -21,7 +21,7 @@ namespace {
     use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
     use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
     use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
-    $source=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return ['ASN-A','ASN-B'];} public function ebGroupId():string{return 'EB';} };
+    $source=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return ['ASN-A','ASN-B'];} public function ebGroupId():string{return 'EB';} public function scopePeerGroups(string $scope):array{return [];} };
     $provider=new PlanerPermissionProvider($source); $result=$provider->collect(); $by=[]; foreach($result->rules as $rule)$by[$rule->permission][]=$rule;
     // Teambezogene Rechte werden NICHT pro Team (ASN-A, ASN-B, ...) einzeln projiziert,
     // sondern genau einmal "für das eigene Team"; das Team folgt zur Laufzeit aus der
@@ -62,7 +62,7 @@ namespace {
         if($line->scope()!==$wantScope||$line->operations()!==[$wantOp]||$line->condition()!==$wantCondition)throw new RuntimeException('Modell-Zeile '.($i+1).' muss einzeln getrennt sein (genau eine Operation, korrekter Scope/Bedingung).');
     }
     // Ohne Teams kein Modell (fail-closed null)
-    $emptySource=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return [];} public function ebGroupId():string{return 'EB';} };
+    $emptySource=new class implements PlanerPermissionSourceInterface { public function teamGroupIds():array{return [];} public function ebGroupId():string{return 'EB';} public function scopePeerGroups(string $scope):array{return [];} };
     if((new PlanerPermissionProvider($emptySource))->collect()->groupPermissionModel!==null)throw new RuntimeException('Ohne Teamgruppen darf kein Modell geliefert werden.');
     echo "Planer permission provider tests passed\n";
 }

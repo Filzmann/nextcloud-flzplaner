@@ -5,7 +5,19 @@ use OCA\FlzPermissionMatrix\PublicApi\V1\{PermissionCondition,PermissionProvider
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\{GroupPermissionLine,GroupPermissionModel,PermissionOperation,PermissionScope};
 use OCP\IL10N;
 final class PlanerPermissionProvider implements PermissionProvider {
-    public function __construct(private PlanerPermissionSourceInterface $source, private ?IL10N $l10n = null, private ?\OCA\FlzPlaner\Service\PlanerPermissionOverrideService $overrides = null) {}
+    private const SCOPE_BY_PERMISSION = [
+        'plan.team.read' => 'planer.team.read',
+        'plan.assignment.manage-own' => 'planer.team.manage-own',
+        'plan.assignment.preference.manage-own' => 'planer.team.manage-own',
+        'plan.workload.manage-own' => 'planer.team.manage-own',
+        'plan.fixed-shift.manage-own' => 'planer.team.manage-own',
+        'plan.assignment.manage-team' => 'planer.team.manage-team',
+        'plan.team-settings.manage' => 'planer.team.manage-team',
+        'plan.status.transition' => 'planer.team.manage-team',
+        'plan.workload.read-team' => 'planer.team.manage-team',
+        'plan.fixed-conflict.resolve' => 'planer.team.manage-team',
+    ];
+    public function __construct(private PlanerPermissionSourceInterface $source, private ?IL10N $l10n = null) {}
 
     /** Lokalisierung fachlicher Texte; im Test ohne IL10N identity. */
     private function t(string $text): string
@@ -120,10 +132,13 @@ final class PlanerPermissionProvider implements PermissionProvider {
         return $model->toArray();
     }
     private function rule(string $type,string $name,string $detail,string $key,string $label,string $scope,PermissionCondition $condition):PermissionRule{
-        // App-lokale Gruppen-Overrides aus der Berechtigungsmatrix erweitern die Bedingung alternativ.
-        $overrideGroups=$this->overrides?->overrides()[$key] ?? [];
-        if($overrideGroups!==[]){
-            $condition=PermissionCondition::any([$condition,...array_map(static fn(string $g):PermissionCondition=>PermissionCondition::group($g),$overrideGroups)]);
+        // Kanonisch durchgereichte Autorisierungsumfänge aus flz_organization erweitern die Bedingung alternativ.
+        $scopeKey = self::SCOPE_BY_PERMISSION[$key] ?? null;
+        if ($scopeKey !== null) {
+            $scopeGroups = $this->source->scopePeerGroups($scopeKey);
+            if ($scopeGroups !== []) {
+                $condition = PermissionCondition::any([$condition, ...array_map(static fn(string $g):PermissionCondition=>PermissionCondition::group($g), $scopeGroups)]);
+            }
         }
         return new PermissionRule($type,$name,$detail,$key,$label,'allow',$scope,$condition,'flzplaner:TeamAccessService','high');
     }

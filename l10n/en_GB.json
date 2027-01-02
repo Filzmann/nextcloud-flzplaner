@@ -378,6 +378,7 @@
     "Unbekannte Planer-Berechtigung.": "Unknown planner permission.",
     "Die Gruppe existiert nicht in Nextcloud.": "The group does not exist in Nextcloud.",
     "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Without a permission key the row is ambiguous; use the detailed method.",
-    "Unbekannte Berechtigungszeile.": "Unknown permission row."
+    "Unbekannte Berechtigungszeile.": "Unknown permission row.",
+    "flz_organization V1 (AuthorizationChangeService) ist nicht verfügbar; die Zeile bleibt unverändert.": "flz_organization V1 (AuthorizationChangeService) is unavailable; the row stays unchanged."
   }
 }

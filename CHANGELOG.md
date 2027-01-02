@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Right-change durchgereicht zur kanonischen Quelle (2027-01-02): `PlanerPermissionChangeHandler` schreibt nicht mehr in einen app-lokalen Override-Store, sondern reicht Team-Zeilen an `AuthorizationChangeService` V1 in flz_organization durch (`plan.team.read` → `planer.team.read`, eigene Bearbeitung → `planer.team.manage-own`, EB-Teamrechte → `planer.team.manage-team`). `PlanerPermissionOverrideService` entfällt; Provider und `PlanerPermissionPolicy` lesen die kanonischen Scopes. Demo-/Admin-Zeilen bleiben read-only. Ohne V1-Vertrag kontrolliert abgelehnt (DomainException). 1 neuer l10n-Schlüssel. Tests angepasst — PHP-/JS-Suite grün.
+
 - Admin-Vollzugriff: Lese- und Verwaltungsrecht serverseitig getrennt (2026-12-29, Simon) — `PlanerTemporaryAdminAccessManagerPolicy` implementiert zusätzlich `TemporaryAdminAccessHistoryViewerPolicy` (Historie einsehbar für denselben Personenkreis wie Verwaltung: DPO-Gruppe bzw. EB mit gültigem ASN-Team). Vendor-Bundle auf flz_shared PHP-Runtime 0.12.0 neu gebaut. PHP-/JS-Suiten grün.
 
 - Berechtigungen einzeln getrennt (2026-12-29, Simon): Das Gruppen-Berechtigungsmodell V1 liefert 5 einzelne Zeilen — own lesen/schreiben und group lesen/schreiben/ausführen (je genau eine Operation) statt kombinierter Zeilen; Vendor-Bundle auf flz_shared PHP-Runtime 0.11.0 neu gebaut, 5 neue l10n-Schlüssel in allen 8 Katalogen. Test: PermissionProviderTest (5 Modell-Zeilen einzeln geprüft). PHP-/JS-Suiten und L10nCatalogContractTest grün.
