@@ -375,7 +375,11 @@
     "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam bearbeiten": "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam bearbeiten",
     "Zuweisungen, Teameinstellungen und Status des eigenen Teams lesen": "Zuweisungen, Teameinstellungen und Status des eigenen Teams lesen",
     "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten": "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten",
-    "Konflikte des eigenen Teams lösen": "Konflikte des eigenen Teams lösen"
+    "Konflikte des eigenen Teams lösen": "Konflikte des eigenen Teams lösen",
+    "Unbekannte Planer-Berechtigung.": "Unbekannte Planer-Berechtigung.",
+    "Die Gruppe existiert nicht in Nextcloud.": "Die Gruppe existiert nicht in Nextcloud.",
+    "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.",
+    "Unbekannte Berechtigungszeile.": "Unbekannte Berechtigungszeile."
   },
   "": ""
 }

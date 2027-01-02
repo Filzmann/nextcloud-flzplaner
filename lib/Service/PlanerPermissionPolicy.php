@@ -9,6 +9,7 @@ namespace OCA\FlzPlaner\Service;
  * Vertrag: Teamrechte entstehen nur aus der aktuellen Team-/EB-Kombination; unbekannte Rechte bleiben verweigert.
  */
 final class PlanerPermissionPolicy {
+    public function __construct(private ?PlanerPermissionOverrideService $overrides = null) {}
     public const TEAM_READ = 'plan.team.read';
     public const ASSIGNMENT_MANAGE_OWN = 'plan.assignment.manage-own';
     public const ASSIGNMENT_PREFERENCE_MANAGE_OWN = 'plan.assignment.preference.manage-own';
@@ -47,7 +48,11 @@ final class PlanerPermissionPolicy {
         if ($ebGroup !== '' && isset($groups[$ebGroup])) {
             $permissions = [...$permissions, ...self::TEAM_EB_PERMISSIONS];
         }
-        return $permissions;
+        // App-lokale Gruppen-Overrides aus der Berechtigungsmatrix (wirksam innerhalb zugänglicher Teams).
+        foreach ($this->overrides?->capabilitiesForGroups($actorGroups) ?? [] as $capability) {
+            $permissions[] = $capability;
+        }
+        return array_values(array_unique($permissions));
     }
 
     /** @param list<string> $actorGroups */

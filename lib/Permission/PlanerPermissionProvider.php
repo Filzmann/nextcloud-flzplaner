@@ -5,7 +5,7 @@ use OCA\FlzPermissionMatrix\PublicApi\V1\{PermissionCondition,PermissionProvider
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Permission\V1\{GroupPermissionLine,GroupPermissionModel,PermissionOperation,PermissionScope};
 use OCP\IL10N;
 final class PlanerPermissionProvider implements PermissionProvider {
-    public function __construct(private PlanerPermissionSourceInterface $source, private ?IL10N $l10n = null) {}
+    public function __construct(private PlanerPermissionSourceInterface $source, private ?IL10N $l10n = null, private ?\OCA\FlzPlaner\Service\PlanerPermissionOverrideService $overrides = null) {}
 
     /** Lokalisierung fachlicher Texte; im Test ohne IL10N identity. */
     private function t(string $text): string
@@ -119,5 +119,12 @@ final class PlanerPermissionProvider implements PermissionProvider {
         ]);
         return $model->toArray();
     }
-    private function rule(string $type,string $name,string $detail,string $key,string $label,string $scope,PermissionCondition $condition):PermissionRule{return new PermissionRule($type,$name,$detail,$key,$label,'allow',$scope,$condition,'flzplaner:TeamAccessService','high');}
+    private function rule(string $type,string $name,string $detail,string $key,string $label,string $scope,PermissionCondition $condition):PermissionRule{
+        // App-lokale Gruppen-Overrides aus der Berechtigungsmatrix erweitern die Bedingung alternativ.
+        $overrideGroups=$this->overrides?->overrides()[$key] ?? [];
+        if($overrideGroups!==[]){
+            $condition=PermissionCondition::any([$condition,...array_map(static fn(string $g):PermissionCondition=>PermissionCondition::group($g),$overrideGroups)]);
+        }
+        return new PermissionRule($type,$name,$detail,$key,$label,'allow',$scope,$condition,'flzplaner:TeamAccessService','high');
+    }
 }
