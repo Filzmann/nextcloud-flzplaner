@@ -15,6 +15,7 @@ use OCA\FlzPlaner\Listener\ScheduleConflictQueryListener;
 use OCA\FlzPlaner\Listener\StandaloneNavigationListener;
 use OCA\FlzPlaner\Privacy\PlanerProcessingMetadataProviderListener;
 use OCA\FlzPlaner\Privacy\PlanerPrivacyProviderListener;
+use OCA\FlzPlaner\Permission\PlanerPermissionChangeHandlerListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionProviderListener;
 use OCA\FlzPlaner\Permission\PlanerPermissionSourceInterface;
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Capacity\V1\CapacityQueryClient;
@@ -32,6 +33,7 @@ use OCA\FlzPlaner\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService
 use OCA\FlzPlaner\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -85,6 +87,7 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, PlanerPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, PlanerProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, PlanerPermissionProviderListener::class);
+        $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, PlanerPermissionChangeHandlerListener::class);
         // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
         $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerServiceAlias(PlanerPermissionSourceInterface::class, NextcloudPlanerPermissionSource::class);

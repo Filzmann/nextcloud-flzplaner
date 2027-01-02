@@ -374,6 +374,10 @@
     "Eigene Wünsche, Präferenzen, Grenzen und feste Schichten im eigenen Assistenzteam bearbeiten": "Edit own wishes, preferences, limits and fixed shifts in own assistance team",
     "Zuweisungen, Teameinstellungen und Status des eigenen Teams lesen": "Read assignments, team settings and status of own team",
     "Zuweisungen, Teameinstellungen und Status des eigenen Teams bearbeiten": "Edit assignments, team settings and status of own team",
-    "Konflikte des eigenen Teams lösen": "Resolve conflicts of own team"
+    "Konflikte des eigenen Teams lösen": "Resolve conflicts of own team",
+    "Unbekannte Planer-Berechtigung.": "Unknown planner permission.",
+    "Die Gruppe existiert nicht in Nextcloud.": "The group does not exist in Nextcloud.",
+    "Ohne Permission-Key ist die Zeile nicht eindeutig; Detailed-Methode verwenden.": "Without a permission key the row is ambiguous; use the detailed method.",
+    "Unbekannte Berechtigungszeile.": "Unknown permission row."
   }
 }
