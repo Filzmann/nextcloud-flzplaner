@@ -82,11 +82,11 @@ class PlanerOrganizationGateway
         try
         {
             if (!in_array(self::PROVIDER_APP_ID, $this->apps->getEnabledApps(), true)
-                || !class_exists('OCA\\\\FlzOrganization\\\\PublicApi\\\\V1\\\\OrganizationAuthorizationService'))
+                || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\OrganizationAuthorizationService'))
             {
                 return [];
             }
-            $service = Server::get('OCA\\\\FlzOrganization\\\\PublicApi\\\\V1\\\\OrganizationAuthorizationService');
+            $service = Server::get('OCA\\FlzOrganization\\PublicApi\\V1\\OrganizationAuthorizationService');
             if (!$service instanceof \OCA\FlzOrganization\PublicApi\V1\OrganizationAuthorizationService)
             {
                 return [];
@@ -126,11 +126,11 @@ class PlanerOrganizationGateway
         try
         {
             if (!in_array(self::PROVIDER_APP_ID, $this->apps->getEnabledApps(), true)
-                || !class_exists('OCA\\\\FlzOrganization\\\\PublicApi\\\\V1\\\\AuthorizationChangeService'))
+                || !class_exists('OCA\\FlzOrganization\\PublicApi\\V1\\AuthorizationChangeService'))
             {
                 return null;
             }
-            $service = Server::get('OCA\\\\FlzOrganization\\\\PublicApi\\\\V1\\\\AuthorizationChangeService');
+            $service = Server::get('OCA\\FlzOrganization\\PublicApi\\V1\\AuthorizationChangeService');
             if (!$service instanceof \OCA\FlzOrganization\PublicApi\V1\AuthorizationChangeService)
             {
                 return null;
